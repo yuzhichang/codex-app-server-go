@@ -167,16 +167,17 @@ func (w *WebSocketTransport) readLoop(ctx context.Context) {
 				replyCh := make(chan replyResult, 1)
 				req := &Request{
 					replyCh: replyCh,
-					method:  method,
-					params:  params,
-					ctx:     ctx,
+					written: make(chan error, 1), id: cloneRaw(idRaw),
+					method: method,
+					params: params,
+					ctx:    ctx,
 				}
 				select {
 				case w.requests <- req:
 				case <-w.done:
 					return
 				}
-				go w.awaitReply(ctx, cloneRaw(idRaw), replyCh)
+				go w.awaitReply(ctx, req)
 			} else {
 				// Notification.
 				select {
@@ -208,10 +209,10 @@ func (w *WebSocketTransport) readLoop(ctx context.Context) {
 	}
 }
 
-func (w *WebSocketTransport) awaitReply(ctx context.Context, id json.RawMessage, replyCh chan replyResult) {
+func (w *WebSocketTransport) awaitReply(ctx context.Context, req *Request) {
 	select {
-	case rr := <-replyCh:
-		env := replyEnvelope{ID: id}
+	case rr := <-req.replyCh:
+		env := replyEnvelope{ID: req.id}
 		if rr.isErr {
 			rpcErr := &RPCError{Code: rr.code, Message: rr.msg}
 			if rr.data != nil {
@@ -223,7 +224,7 @@ func (w *WebSocketTransport) awaitReply(ctx context.Context, id json.RawMessage,
 		} else {
 			env.Result = rr.result
 		}
-		_ = w.write(ctx, env)
+		req.written <- w.write(ctx, env)
 	case <-w.done:
 	case <-ctx.Done():
 	}

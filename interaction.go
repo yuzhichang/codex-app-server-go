@@ -310,7 +310,9 @@ func (d *Dispatcher) HandleServerRequest(ctx context.Context, req ServerRequest)
 		if err != nil {
 			return ServerResponse{}, err
 		}
-		return serverResponseFrom(result)
+		response, err := serverResponseFrom(result)
+		response.OnReply = result.OnReply
+		return response, err
 
 	case protocol.MethodItemCommandExecutionRequestApproval:
 		if d.Exec == nil {

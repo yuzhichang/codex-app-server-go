@@ -770,39 +770,53 @@ func (s *stdioTransport) requestLoop() {
 			if !ok {
 				return
 			}
-			s.handlerMu.RLock()
-			handler := s.handler
-			s.handlerMu.RUnlock()
-			if handler == nil {
-				if err := req.ReplyError(req.Context(), -32601, "request handler not configured", nil); err != nil {
-					s.reportRequestLost(req.Method(), req.Params(), err)
-				}
-				continue
-			}
-			resp, err := handler.HandleServerRequest(req.Context(), ServerRequest{
-				Method: req.Method(),
-				Params: req.Params(),
-			})
-			if err != nil {
-				// -32601 tells the server "I do not know this method", which it can act on.
-				// Anything else is reported as -32603, which it may treat as a broken
-				// session -- so the distinction has to survive this far.
-				code := -32603
-				var notFound *protocol.MethodNotFoundError
-				if errors.As(err, &notFound) {
-					code = -32601
-				}
-				if replyErr := req.ReplyError(req.Context(), code, err.Error(), nil); replyErr != nil {
-					s.reportRequestLost(req.Method(), req.Params(), err)
-				}
-				continue
-			}
-			if err := req.Reply(req.Context(), json.RawMessage(resp.Result)); err != nil {
-				s.reportRequestLost(req.Method(), req.Params(), err)
+			// A human response can take minutes. Keep servicing approvals and
+			// independent questions on the same connection in the meantime.
+			if req.Method() == protocol.MethodItemToolRequestUserInput {
+				go s.handleRequest(req)
+			} else {
+				s.handleRequest(req)
 			}
 		case <-s.closed:
 			return
 		}
+	}
+}
+
+func (s *stdioTransport) handleRequest(req *transport.Request) {
+	s.handlerMu.RLock()
+	handler := s.handler
+	s.handlerMu.RUnlock()
+	if handler == nil {
+		if err := req.ReplyError(req.Context(), -32601, "request handler not configured", nil); err != nil {
+			s.reportRequestLost(req.Method(), req.Params(), err)
+		}
+		return
+	}
+	resp, err := handler.HandleServerRequest(req.Context(), ServerRequest{
+		Method: req.Method(),
+		Params: req.Params(),
+	})
+	if err != nil {
+		// -32601 tells the server "I do not know this method", which it can act on.
+		// Anything else is reported as -32603, which it may treat as a broken
+		// session -- so the distinction has to survive this far.
+		code := -32603
+		var notFound *protocol.MethodNotFoundError
+		if errors.As(err, &notFound) {
+			code = -32601
+		}
+		if replyErr := req.ReplyError(req.Context(), code, err.Error(), nil); replyErr != nil {
+			s.reportRequestLost(req.Method(), req.Params(), err)
+		}
+		return
+	}
+	err = req.Reply(req.Context(), json.RawMessage(resp.Result))
+	if resp.OnReply != nil {
+		resp.OnReply(err)
+	}
+	if err != nil {
+		s.reportRequestLost(req.Method(), req.Params(), err)
 	}
 }
 

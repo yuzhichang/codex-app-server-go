@@ -126,6 +126,8 @@ type UserInputOption struct {
 }
 
 type UserInputQuestion struct {
+	IsOther  bool              `json:"isOther"`
+	IsSecret bool              `json:"isSecret"`
 	Header   string            `json:"header,omitempty"`
 	ID       string            `json:"id,omitempty"`
 	Question string            `json:"question,omitempty"`
@@ -153,6 +155,8 @@ type UserInputAnswer struct {
 // Upstream `ToolRequestUserInputResponse` (item.rs:1803-1809): `answers` is required, so the
 // SDK's refusal is an empty map rather than an absent field.
 type UserInputResponse struct {
+	// OnReply reports the transport write result. It does not imply model consumption.
+	OnReply func(error)                `json:"-"`
 	Answers map[string]UserInputAnswer `json:"answers"`
 }
 

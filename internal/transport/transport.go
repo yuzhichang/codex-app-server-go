@@ -100,6 +100,7 @@ type Request struct {
 
 	// Used by StdioTransport (jrpc2-backed): replyCh receives exactly one value.
 	replyCh chan replyResult
+	written chan error
 
 	method string
 	params json.RawMessage
@@ -143,6 +144,16 @@ func (r *Request) Reply(ctx context.Context, result any) error {
 		// jrpc2-backed path: replyCh has cap 1 and the replied guard above
 		// prevents double-sends, so this send never blocks and never panics.
 		r.replyCh <- replyResult{result: result}
+		if r.written != nil {
+			select {
+			case err := <-r.written:
+				return err
+			case <-ctx.Done():
+				return ctx.Err()
+			case <-r.ctx.Done():
+				return r.ctx.Err()
+			}
+		}
 		return nil
 	}
 

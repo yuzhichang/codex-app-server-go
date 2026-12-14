@@ -32,7 +32,8 @@ type ServerRequest struct {
 }
 
 type ServerResponse struct {
-	Result json.RawMessage `json:"result,omitempty"`
+	OnReply func(error)     `json:"-"`
+	Result  json.RawMessage `json:"result,omitempty"`
 }
 
 // Thread is the runtime representation of a thread with flexible time/status parsing.

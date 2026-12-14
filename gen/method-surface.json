@@ -1,14 +1,14 @@
 {
-  "codex_commit": "6ff1e1ca3b30fc8b914720681fcf5fe62e95f856",
+  "codex_commit": "50c90d2e9294930c2a5ee77eb106498f1e2a096e",
   "source": "codex-rs/app-server-protocol/src/protocol/common.rs",
   "counts": {
     "by_face": {
-      "client_request": 182,
-      "server_request": 11,
-      "server_notification": 87,
+      "client_request": 197,
+      "server_request": 10,
+      "server_notification": 90,
       "client_notification": 1
     },
-    "experimental": 98
+    "experimental": 110
   },
   "methods": [
     {
@@ -420,6 +420,18 @@
       "export_excluded": false
     },
     {
+      "method": "thread/environment/attach",
+      "face": "client_request",
+      "variant": "ThreadEnvironmentAttach",
+      "experimental": true,
+      "experimental_reason": "thread/environment/attach",
+      "params_type": "ThreadEnvironmentAttachParams",
+      "response_type": "ThreadEnvironmentAttachResponse",
+      "in_export_stable": false,
+      "in_export_experimental": true,
+      "export_excluded": false
+    },
+    {
       "method": "thread/settings/update",
       "face": "client_request",
       "variant": "ThreadSettingsUpdate",
@@ -744,6 +756,42 @@
       "export_excluded": false
     },
     {
+      "method": "thread/search/stream",
+      "face": "client_request",
+      "variant": "ThreadSearchStream",
+      "experimental": true,
+      "experimental_reason": "thread/search/stream",
+      "params_type": "ThreadSearchParams",
+      "response_type": "ThreadSearchResponse",
+      "in_export_stable": false,
+      "in_export_experimental": true,
+      "export_excluded": false
+    },
+    {
+      "method": "thread/search/cancel",
+      "face": "client_request",
+      "variant": "ThreadSearchCancel",
+      "experimental": true,
+      "experimental_reason": "thread/search/cancel",
+      "params_type": "ThreadSearchCancelParams",
+      "response_type": "ThreadSearchCancelResponse",
+      "in_export_stable": false,
+      "in_export_experimental": true,
+      "export_excluded": false
+    },
+    {
+      "method": "thread/search/stream/cancel",
+      "face": "client_request",
+      "variant": "ThreadSearchStreamCancel",
+      "experimental": true,
+      "experimental_reason": "thread/search/stream/cancel",
+      "params_type": "ThreadSearchCancelParams",
+      "response_type": "ThreadSearchCancelResponse",
+      "in_export_stable": false,
+      "in_export_experimental": true,
+      "export_excluded": false
+    },
+    {
       "method": "thread/searchOccurrences",
       "face": "client_request",
       "variant": "ThreadSearchOccurrences",
@@ -804,6 +852,18 @@
       "export_excluded": false
     },
     {
+      "method": "thread/metadata/list",
+      "face": "client_request",
+      "variant": "ThreadMetadataList",
+      "experimental": true,
+      "experimental_reason": "thread/metadata/list",
+      "params_type": "ThreadMetadataListParams",
+      "response_type": "ThreadMetadataListResponse",
+      "in_export_stable": false,
+      "in_export_experimental": true,
+      "export_excluded": false
+    },
+    {
       "method": "thread/items/list",
       "face": "client_request",
       "variant": "ThreadItemsList",
@@ -828,6 +888,18 @@
       "export_excluded": false
     },
     {
+      "method": "thread/guardianReview",
+      "face": "client_request",
+      "variant": "ThreadGuardianReview",
+      "experimental": true,
+      "experimental_reason": "thread/guardianReview",
+      "params_type": "ThreadGuardianReviewParams",
+      "response_type": "ThreadGuardianReviewResponse",
+      "in_export_stable": false,
+      "in_export_experimental": true,
+      "export_excluded": false
+    },
+    {
       "method": "thread/inject_items",
       "face": "client_request",
       "variant": "ThreadInjectItems",
@@ -836,6 +908,18 @@
       "params_type": "ThreadInjectItemsParams",
       "response_type": "ThreadInjectItemsResponse",
       "in_export_stable": true,
+      "in_export_experimental": true,
+      "export_excluded": false
+    },
+    {
+      "method": "thread/prepareApprovedPlan",
+      "face": "client_request",
+      "variant": "ThreadPrepareApprovedPlan",
+      "experimental": true,
+      "experimental_reason": "thread/prepareApprovedPlan",
+      "params_type": "ThreadPrepareApprovedPlanParams",
+      "response_type": "ThreadPrepareApprovedPlanResponse",
+      "in_export_stable": false,
       "in_export_experimental": true,
       "export_excluded": false
     },
@@ -1116,6 +1200,18 @@
       "export_excluded": false
     },
     {
+      "method": "fs/createUniqueDirectory",
+      "face": "client_request",
+      "variant": "FsCreateUniqueDirectory",
+      "experimental": true,
+      "experimental_reason": "fs/createUniqueDirectory",
+      "params_type": "FsCreateUniqueDirectoryParams",
+      "response_type": "FsCreateUniqueDirectoryResponse",
+      "in_export_stable": false,
+      "in_export_experimental": true,
+      "export_excluded": false
+    },
+    {
       "method": "fs/getMetadata",
       "face": "client_request",
       "variant": "FsGetMetadata",
@@ -1344,6 +1440,18 @@
       "export_excluded": false
     },
     {
+      "method": "thread/realtime/list",
+      "face": "client_request",
+      "variant": "ThreadRealtimeList",
+      "experimental": true,
+      "experimental_reason": "thread/realtime/list",
+      "params_type": "ThreadRealtimeListParams",
+      "response_type": "ThreadRealtimeListResponse",
+      "in_export_stable": false,
+      "in_export_experimental": true,
+      "export_excluded": false
+    },
+    {
       "method": "thread/realtime/listVoices",
       "face": "client_request",
       "variant": "ThreadRealtimeListVoices",
@@ -1385,7 +1493,7 @@
       "variant": "GatewayOAuthRead",
       "experimental": false,
       "experimental_reason": null,
-      "params_type": null,
+      "params_type": "NullableGatewayOAuthReadParams",
       "response_type": "GatewayOAuthReadResponse",
       "in_export_stable": true,
       "in_export_experimental": true,
@@ -1397,7 +1505,7 @@
       "variant": "GatewayOAuthLogin",
       "experimental": false,
       "experimental_reason": null,
-      "params_type": null,
+      "params_type": "NullableGatewayOAuthLoginParams",
       "response_type": "GatewayOAuthLoginResponse",
       "in_export_stable": true,
       "in_export_experimental": true,
@@ -1411,6 +1519,42 @@
       "experimental_reason": null,
       "params_type": null,
       "response_type": "GatewayOAuthCancelResponse",
+      "in_export_stable": true,
+      "in_export_experimental": true,
+      "export_excluded": false
+    },
+    {
+      "method": "modelProvider/list",
+      "face": "client_request",
+      "variant": "ModelProviderList",
+      "experimental": false,
+      "experimental_reason": null,
+      "params_type": "ModelProviderListParams",
+      "response_type": "ModelProviderListResponse",
+      "in_export_stable": true,
+      "in_export_experimental": true,
+      "export_excluded": false
+    },
+    {
+      "method": "modelProvider/config/write",
+      "face": "client_request",
+      "variant": "ModelProviderConfigWrite",
+      "experimental": false,
+      "experimental_reason": null,
+      "params_type": "ModelProviderConfigWriteParams",
+      "response_type": "ModelProviderConfigWriteResponse",
+      "in_export_stable": true,
+      "in_export_experimental": true,
+      "export_excluded": false
+    },
+    {
+      "method": "modelProvider/default/set",
+      "face": "client_request",
+      "variant": "ModelProviderDefaultSet",
+      "experimental": false,
+      "experimental_reason": null,
+      "params_type": "ModelProviderDefaultSetParams",
+      "response_type": "ConfigWriteResponse",
       "in_export_stable": true,
       "in_export_experimental": true,
       "export_excluded": false
@@ -1824,6 +1968,18 @@
       "export_excluded": false
     },
     {
+      "method": "account/securitySetup/read",
+      "face": "client_request",
+      "variant": "GetAccountSecuritySetup",
+      "experimental": false,
+      "experimental_reason": null,
+      "params_type": null,
+      "response_type": "GetAccountSecuritySetupResponse",
+      "in_export_stable": true,
+      "in_export_experimental": true,
+      "export_excluded": false
+    },
+    {
       "method": "account/rateLimits/read",
       "face": "client_request",
       "variant": "GetAccountRateLimits",
@@ -1856,6 +2012,30 @@
       "params_type": "NullableGetAccountTokenUsageParams",
       "response_type": "GetAccountTokenUsageResponse",
       "in_export_stable": true,
+      "in_export_experimental": true,
+      "export_excluded": false
+    },
+    {
+      "method": "account/voiceSettings/read",
+      "face": "client_request",
+      "variant": "AccountVoiceSettingsRead",
+      "experimental": true,
+      "experimental_reason": "account/voiceSettings/read",
+      "params_type": "NullableAccountVoiceSettingsReadParams",
+      "response_type": "AccountVoiceSettingsReadResponse",
+      "in_export_stable": false,
+      "in_export_experimental": true,
+      "export_excluded": false
+    },
+    {
+      "method": "account/voiceSettings/write",
+      "face": "client_request",
+      "variant": "AccountVoiceSettingsWrite",
+      "experimental": true,
+      "experimental_reason": "account/voiceSettings/write",
+      "params_type": "AccountVoiceSettingsWriteParams",
+      "response_type": "AccountVoiceSettingsWriteResponse",
+      "in_export_stable": false,
       "in_export_experimental": true,
       "export_excluded": false
     },
@@ -2262,7 +2442,7 @@
       "experimental": false,
       "experimental_reason": null,
       "params_type": "DynamicToolCallParams",
-      "response_type": "DynamicToolCallResponse",
+      "response_type": "DynamicToolCallResult",
       "in_export_stable": true,
       "in_export_experimental": true,
       "export_excluded": false
@@ -2288,18 +2468,6 @@
       "params_type": "AttestationGenerateParams",
       "response_type": "AttestationGenerateResponse",
       "in_export_stable": true,
-      "in_export_experimental": true,
-      "export_excluded": false
-    },
-    {
-      "method": "currentTime/read",
-      "face": "server_request",
-      "variant": "CurrentTimeRead",
-      "experimental": true,
-      "experimental_reason": "currentTime/read",
-      "params_type": "CurrentTimeReadParams",
-      "response_type": "CurrentTimeReadResponse",
-      "in_export_stable": false,
       "in_export_experimental": true,
       "export_excluded": false
     },
@@ -2460,6 +2628,18 @@
       "export_excluded": false
     },
     {
+      "method": "thread/section/changed",
+      "face": "server_notification",
+      "variant": "ThreadSectionChanged",
+      "experimental": false,
+      "experimental_reason": null,
+      "params_type": null,
+      "response_type": null,
+      "in_export_stable": true,
+      "in_export_experimental": true,
+      "export_excluded": false
+    },
+    {
       "method": "thread/attachment/updated",
       "face": "server_notification",
       "variant": "ThreadAttachmentUpdated",
@@ -2585,6 +2765,18 @@
       "variant": "ThreadTokenUsageUpdated",
       "experimental": false,
       "experimental_reason": null,
+      "params_type": null,
+      "response_type": null,
+      "in_export_stable": true,
+      "in_export_experimental": true,
+      "export_excluded": false
+    },
+    {
+      "method": "thread/sample/textDelta",
+      "face": "server_notification",
+      "variant": "ThreadSampleTextDelta",
+      "experimental": true,
+      "experimental_reason": "thread/sample/textDelta",
       "params_type": null,
       "response_type": null,
       "in_export_stable": true,
@@ -2789,6 +2981,18 @@
       "variant": "ProcessOutputDelta",
       "experimental": true,
       "experimental_reason": "process/outputDelta",
+      "params_type": null,
+      "response_type": null,
+      "in_export_stable": true,
+      "in_export_experimental": true,
+      "export_excluded": false
+    },
+    {
+      "method": "thread/search/partial",
+      "face": "server_notification",
+      "variant": "ThreadSearchPartial",
+      "experimental": true,
+      "experimental_reason": "thread/search/partial",
       "params_type": null,
       "response_type": null,
       "in_export_stable": true,

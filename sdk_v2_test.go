@@ -1286,25 +1286,22 @@ func TestDynamicToolCallNoHandler(t *testing.T) {
 	defer cancel()
 
 	result, err := mock.RequestAndWait(ctx, 42, "item/tool/call", map[string]any{
-		"toolName": "my_tool",
-		"input":    map[string]any{"arg": "value"},
-		"threadId": "t-dyn",
-		"turnId":   "turn-dyn",
-		"itemId":   "item-dyn",
+		"tool":      "my_tool",
+		"arguments": map[string]any{"arg": "value"},
+		"threadId":  "t-dyn",
+		"turnId":    "turn-dyn",
+		"callId":    "item-dyn",
 	})
 	if err != nil {
 		t.Fatalf("RequestAndWait: %v", err)
 	}
 
-	// Expect {"content":[]} response.
 	var resp struct {
-		Content []json.RawMessage `json:"content"`
+		Content []json.RawMessage `json:"contentItems"`
+		Success *bool             `json:"success"`
 	}
-	if err := json.Unmarshal(result, &resp); err != nil {
-		t.Fatalf("unmarshal response: %v (raw: %s)", err, string(result))
-	}
-	if len(resp.Content) != 0 {
-		t.Fatalf("expected empty content array, got %d items", len(resp.Content))
+	if err := json.Unmarshal(result, &resp); err != nil || resp.Content == nil || len(resp.Content) != 0 || resp.Success == nil || *resp.Success {
+		t.Fatalf("invalid declined tool response: %s, %v", result, err)
 	}
 }
 

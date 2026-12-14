@@ -97,6 +97,16 @@
     "test": "account_test.go"
   },
   {
+    "method": "account/securitySetup/read",
+    "face": "client_request",
+    "kind": "client_method",
+    "wiring": [
+      "generated_client_methods.go",
+      "internal/protocol/generated_methods.go"
+    ],
+    "test": "generated_client_methods_test.go"
+  },
+  {
     "method": "account/sendAddCreditsNudgeEmail",
     "face": "client_request",
     "kind": "client_method",
@@ -502,6 +512,36 @@
     "kind": "client_method",
     "wiring": [
       "rpc_extras.go"
+    ],
+    "test": "generated_client_methods_test.go"
+  },
+  {
+    "method": "modelProvider/config/write",
+    "face": "client_request",
+    "kind": "client_method",
+    "wiring": [
+      "generated_client_methods.go",
+      "internal/protocol/generated_methods.go"
+    ],
+    "test": "generated_client_methods_test.go"
+  },
+  {
+    "method": "modelProvider/default/set",
+    "face": "client_request",
+    "kind": "client_method",
+    "wiring": [
+      "generated_client_methods.go",
+      "internal/protocol/generated_methods.go"
+    ],
+    "test": "generated_client_methods_test.go"
+  },
+  {
+    "method": "modelProvider/list",
+    "face": "client_request",
+    "kind": "client_method",
+    "wiring": [
+      "generated_client_methods.go",
+      "internal/protocol/generated_methods.go"
     ],
     "test": "generated_client_methods_test.go"
   },
@@ -1209,7 +1249,7 @@
     "wiring": [
       "events.go"
     ],
-    "test": "events_wait_test.go"
+    "test": "events_extra_test.go"
   },
   {
     "method": "item/fileChange/outputDelta",
@@ -1464,6 +1504,15 @@
     "test": "generated_client_methods_test.go"
   },
   {
+    "method": "thread/section/changed",
+    "face": "server_notification",
+    "kind": "notification_decoder",
+    "wiring": [
+      "events_extra.go"
+    ],
+    "test": "events_extra_test.go"
+  },
+  {
     "method": "thread/started",
     "face": "server_notification",
     "kind": "notification_decoder",
@@ -1579,6 +1628,15 @@
       "interaction.go"
     ],
     "test": "lost_request_internal_test.go"
+  },
+  {
+    "method": "attestation/generate",
+    "face": "server_request",
+    "kind": "server_request_handler",
+    "wiring": [
+      "interaction.go"
+    ],
+    "test": "provider_test.go"
   },
   {
     "method": "execCommandApproval",

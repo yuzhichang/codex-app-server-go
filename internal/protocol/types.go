@@ -109,39 +109,45 @@ func (t *Thread) UnmarshalJSON(data []byte) error {
 // Turn is the runtime representation of a turn with flexible time parsing.
 
 type Turn struct {
-	ID          string          `json:"id,omitempty"`
-	Items       []Item          `json:"items,omitempty"`
-	ItemsView   TurnItemsView   `json:"itemsView,omitempty"`
-	Status      TurnStatus      `json:"status,omitempty"`
-	Error       json.RawMessage `json:"error,omitempty"`
-	StartedAt   *time.Time      `json:"startedAt,omitempty"`
-	CompletedAt *time.Time      `json:"completedAt,omitempty"`
-	DurationMS  int64           `json:"durationMs,omitempty"`
-	Raw         json.RawMessage `json:"-"`
+	ClientTurnID string          `json:"clientTurnId,omitempty"`
+	RootTurnID   string          `json:"rootTurnId,omitempty"`
+	ID           string          `json:"id,omitempty"`
+	Items        []Item          `json:"items,omitempty"`
+	ItemsView    TurnItemsView   `json:"itemsView,omitempty"`
+	Status       TurnStatus      `json:"status,omitempty"`
+	Error        json.RawMessage `json:"error,omitempty"`
+	StartedAt    *time.Time      `json:"startedAt,omitempty"`
+	CompletedAt  *time.Time      `json:"completedAt,omitempty"`
+	DurationMS   int64           `json:"durationMs,omitempty"`
+	Raw          json.RawMessage `json:"-"`
 }
 
 func (t *Turn) UnmarshalJSON(data []byte) error {
 	type alias struct {
-		ID          string          `json:"id,omitempty"`
-		Items       []Item          `json:"items,omitempty"`
-		ItemsView   TurnItemsView   `json:"itemsView,omitempty"`
-		Status      TurnStatus      `json:"status,omitempty"`
-		Error       json.RawMessage `json:"error,omitempty"`
-		StartedAt   *flexibleTime   `json:"startedAt,omitempty"`
-		CompletedAt *flexibleTime   `json:"completedAt,omitempty"`
-		DurationMS  int64           `json:"durationMs,omitempty"`
+		ClientTurnID string          `json:"clientTurnId,omitempty"`
+		RootTurnID   string          `json:"rootTurnId,omitempty"`
+		ID           string          `json:"id,omitempty"`
+		Items        []Item          `json:"items,omitempty"`
+		ItemsView    TurnItemsView   `json:"itemsView,omitempty"`
+		Status       TurnStatus      `json:"status,omitempty"`
+		Error        json.RawMessage `json:"error,omitempty"`
+		StartedAt    *flexibleTime   `json:"startedAt,omitempty"`
+		CompletedAt  *flexibleTime   `json:"completedAt,omitempty"`
+		DurationMS   int64           `json:"durationMs,omitempty"`
 	}
 	var v alias
 	if err := json.Unmarshal(data, &v); err != nil {
 		return err
 	}
 	*t = Turn{
-		ID:         v.ID,
-		Items:      v.Items,
-		ItemsView:  v.ItemsView,
-		Status:     v.Status,
-		Error:      v.Error,
-		DurationMS: v.DurationMS,
+		ClientTurnID: v.ClientTurnID,
+		RootTurnID:   v.RootTurnID,
+		ID:           v.ID,
+		Items:        v.Items,
+		ItemsView:    v.ItemsView,
+		Status:       v.Status,
+		Error:        v.Error,
+		DurationMS:   v.DurationMS,
 	}
 	if v.StartedAt != nil {
 		t.StartedAt = &v.StartedAt.Time

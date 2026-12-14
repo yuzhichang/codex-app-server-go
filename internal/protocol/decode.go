@@ -7,6 +7,14 @@ import (
 
 func DecodeServerRequest(method string, params json.RawMessage) (any, error) {
 	switch method {
+	case MethodAttestationGenerate:
+		var req AttestationGenerateParams
+		if len(params) > 0 {
+			if err := json.Unmarshal(params, &req); err != nil {
+				return nil, err
+			}
+		}
+		return req, nil
 	case MethodItemCommandExecutionRequestApproval:
 		var req CommandExecutionApprovalRequest
 		if err := json.Unmarshal(params, &req); err != nil {

@@ -18,6 +18,12 @@ type ThreadDeletedEvent struct {
 	ThreadID string `json:"threadId"`
 }
 
+// ThreadSectionChangedEvent reports a move or removal from a section.
+type ThreadSectionChangedEvent struct {
+	ThreadID  string  `json:"threadId"`
+	SectionID *string `json:"sectionId"`
+}
+
 type ThreadNameUpdatedEvent struct {
 	ThreadID   string `json:"threadId"`
 	ThreadName string `json:"threadName,omitempty"`
@@ -35,8 +41,9 @@ type ThreadSettingsUpdatedEvent struct {
 }
 
 type AccountUpdatedEvent struct {
-	AuthMode string `json:"authMode,omitempty"`
-	PlanType string `json:"planType,omitempty"`
+	Reason   AccountUpdateReason `json:"reason,omitempty"`
+	AuthMode string              `json:"authMode,omitempty"`
+	PlanType string              `json:"planType,omitempty"`
 }
 
 type AccountRateLimitsUpdatedEvent struct {
@@ -153,10 +160,13 @@ type RawResponseItemCompletedEvent struct {
 // --- NP4: subsystem status ---
 
 type McpServerStatusUpdatedEvent struct {
-	ThreadID string `json:"threadId,omitempty"`
-	Name     string `json:"name"`
-	Status   string `json:"status,omitempty"`
-	Error    string `json:"error,omitempty"`
+	EnvironmentID string                        `json:"environmentId,omitempty"`
+	DurationMS    *uint64                       `json:"durationMs,omitempty"`
+	FailureReason McpServerStartupFailureReason `json:"failureReason,omitempty"`
+	ThreadID      string                        `json:"threadId,omitempty"`
+	Name          string                        `json:"name"`
+	Status        string                        `json:"status,omitempty"`
+	Error         string                        `json:"error,omitempty"`
 }
 
 type McpServerOauthLoginCompletedEvent struct {
@@ -250,6 +260,8 @@ func extraEventTarget(method string) any {
 	// NP1
 	case protocol.MethodThreadDeleted:
 		return &ThreadDeletedEvent{}
+	case protocol.MethodThreadSectionChanged:
+		return &ThreadSectionChangedEvent{}
 	case protocol.MethodThreadNameUpdated:
 		return &ThreadNameUpdatedEvent{}
 	case protocol.MethodThreadCompacted:

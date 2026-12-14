@@ -52,7 +52,12 @@ const (
 	// CodexErrorUsageLimitExceeded is a quota/usage-limit rejection.
 	CodexErrorUsageLimitExceeded CodexErrorKind = "usageLimitExceeded"
 	// CodexErrorCyberPolicy is a policy refusal.
-	CodexErrorCyberPolicy CodexErrorKind = "cyberPolicy"
+	CodexErrorCyberPolicy                    CodexErrorKind = "cyberPolicy"
+	CodexErrorAPIKeySpendLimitExceeded       CodexErrorKind = "apiKeySpendLimitExceeded"
+	CodexErrorProjectSpendLimitExceeded      CodexErrorKind = "projectSpendLimitExceeded"
+	CodexErrorOrganizationSpendLimitExceeded CodexErrorKind = "organizationSpendLimitExceeded"
+	CodexErrorBioPolicy                      CodexErrorKind = "bioPolicy"
+	CodexErrorInferenceHookDenied            CodexErrorKind = "inferenceHookDenied"
 )
 
 // ParseCodexErrorInfo decodes a raw `codexErrorInfo` value into its kind and, when the kind

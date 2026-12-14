@@ -8,6 +8,7 @@ package codexgo
 
 import (
 	"context"
+	"errors"
 
 	"github.com/yuzhichang/codex-app-server-go/internal/protocol"
 	schematypes "github.com/yuzhichang/codex-app-server-go/internal/protocol/schema"
@@ -37,8 +38,16 @@ type (
 	GatewayOAuthLoginResponse                      = schematypes.GatewayOAuthLoginResponse
 	GatewayOAuthReadResponse                       = schematypes.GatewayOAuthReadResponse
 	GetAccountRateLimitsResponse                   = schematypes.GetAccountRateLimitsResponse
+	GetAccountSecuritySetupResponse                = schematypes.GetAccountSecuritySetupResponse
 	GetAccountTokenUsageResponse                   = schematypes.GetAccountTokenUsageResponse
 	GetWorkspaceMessagesResponse                   = schematypes.GetWorkspaceMessagesResponse
+	ModelProviderConfigWriteParams                 = schematypes.ModelProviderConfigWriteParams
+	ModelProviderConfigWriteResponse               = schematypes.ModelProviderConfigWriteResponse
+	ModelProviderDefaultSetParams                  = schematypes.ModelProviderDefaultSetParams
+	ModelProviderListParams                        = schematypes.ModelProviderListParams
+	ModelProviderListResponse                      = schematypes.ModelProviderListResponse
+	NullableGatewayOAuthLoginParams                = schematypes.NullableGatewayOAuthLoginParams
+	NullableGatewayOAuthReadParams                 = schematypes.NullableGatewayOAuthReadParams
 	NullableGetAccountRateLimitsParams             = schematypes.NullableGetAccountRateLimitsParams
 	NullableGetAccountTokenUsageParams             = schematypes.NullableGetAccountTokenUsageParams
 	PermissionProfileListParams                    = schematypes.PermissionProfileListParams
@@ -209,9 +218,16 @@ func (c *Client) ThreadItemsList(ctx context.Context, req ThreadItemsListParams)
 // GatewayOAuthRead calls `account/gatewayOAuth/read`.
 //
 // Generated binding. See gen/method-surface.json for the authoritative surface.
-func (c *Client) GatewayOAuthRead(ctx context.Context) (GatewayOAuthReadResponse, error) {
+func (c *Client) GatewayOAuthRead(ctx context.Context, options ...NullableGatewayOAuthReadParams) (GatewayOAuthReadResponse, error) {
+	var req NullableGatewayOAuthReadParams
+	if len(options) > 1 {
+		return GatewayOAuthReadResponse{}, errors.New("account/gatewayOAuth/read accepts at most one parameter object")
+	}
+	if len(options) == 1 {
+		req = options[0]
+	}
 	var resp GatewayOAuthReadResponse
-	if err := c.transport.Call(ctx, protocol.MethodGatewayOAuthRead, nil, &resp); err != nil {
+	if err := c.transport.Call(ctx, protocol.MethodGatewayOAuthRead, req, &resp); err != nil {
 		return GatewayOAuthReadResponse{}, err
 	}
 	return resp, nil
@@ -220,9 +236,16 @@ func (c *Client) GatewayOAuthRead(ctx context.Context) (GatewayOAuthReadResponse
 // GatewayOAuthLogin calls `account/gatewayOAuth/login`.
 //
 // Generated binding. See gen/method-surface.json for the authoritative surface.
-func (c *Client) GatewayOAuthLogin(ctx context.Context) (GatewayOAuthLoginResponse, error) {
+func (c *Client) GatewayOAuthLogin(ctx context.Context, options ...NullableGatewayOAuthLoginParams) (GatewayOAuthLoginResponse, error) {
+	var req NullableGatewayOAuthLoginParams
+	if len(options) > 1 {
+		return GatewayOAuthLoginResponse{}, errors.New("account/gatewayOAuth/login accepts at most one parameter object")
+	}
+	if len(options) == 1 {
+		req = options[0]
+	}
 	var resp GatewayOAuthLoginResponse
-	if err := c.transport.Call(ctx, protocol.MethodGatewayOAuthLogin, nil, &resp); err != nil {
+	if err := c.transport.Call(ctx, protocol.MethodGatewayOAuthLogin, req, &resp); err != nil {
 		return GatewayOAuthLoginResponse{}, err
 	}
 	return resp, nil
@@ -235,6 +258,39 @@ func (c *Client) GatewayOAuthCancel(ctx context.Context) (GatewayOAuthCancelResp
 	var resp GatewayOAuthCancelResponse
 	if err := c.transport.Call(ctx, protocol.MethodGatewayOAuthCancel, nil, &resp); err != nil {
 		return GatewayOAuthCancelResponse{}, err
+	}
+	return resp, nil
+}
+
+// ModelProviderList calls `modelProvider/list`.
+//
+// Generated binding. See gen/method-surface.json for the authoritative surface.
+func (c *Client) ModelProviderList(ctx context.Context, req ModelProviderListParams) (ModelProviderListResponse, error) {
+	var resp ModelProviderListResponse
+	if err := c.transport.Call(ctx, protocol.MethodModelProviderList, req, &resp); err != nil {
+		return ModelProviderListResponse{}, err
+	}
+	return resp, nil
+}
+
+// ModelProviderConfigWrite calls `modelProvider/config/write`.
+//
+// Generated binding. See gen/method-surface.json for the authoritative surface.
+func (c *Client) ModelProviderConfigWrite(ctx context.Context, req ModelProviderConfigWriteParams) (ModelProviderConfigWriteResponse, error) {
+	var resp ModelProviderConfigWriteResponse
+	if err := c.transport.Call(ctx, protocol.MethodModelProviderConfigWrite, req, &resp); err != nil {
+		return ModelProviderConfigWriteResponse{}, err
+	}
+	return resp, nil
+}
+
+// ModelProviderDefaultSet calls `modelProvider/default/set`.
+//
+// Generated binding. See gen/method-surface.json for the authoritative surface.
+func (c *Client) ModelProviderDefaultSet(ctx context.Context, req ModelProviderDefaultSetParams) (ConfigWriteResponse, error) {
+	var resp ConfigWriteResponse
+	if err := c.transport.Call(ctx, protocol.MethodModelProviderDefaultSet, req, &resp); err != nil {
+		return ConfigWriteResponse{}, err
 	}
 	return resp, nil
 }
@@ -279,6 +335,17 @@ func (c *Client) CancelLoginAccount(ctx context.Context, req CancelLoginAccountP
 	var resp CancelLoginAccountResponse
 	if err := c.transport.Call(ctx, protocol.MethodAccountLoginCancel, req, &resp); err != nil {
 		return CancelLoginAccountResponse{}, err
+	}
+	return resp, nil
+}
+
+// GetAccountSecuritySetup calls `account/securitySetup/read`.
+//
+// Generated binding. See gen/method-surface.json for the authoritative surface.
+func (c *Client) GetAccountSecuritySetup(ctx context.Context) (GetAccountSecuritySetupResponse, error) {
+	var resp GetAccountSecuritySetupResponse
+	if err := c.transport.Call(ctx, protocol.MethodGetAccountSecuritySetup, nil, &resp); err != nil {
+		return GetAccountSecuritySetupResponse{}, err
 	}
 	return resp, nil
 }

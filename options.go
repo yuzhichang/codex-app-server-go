@@ -144,9 +144,7 @@ func WithClientInfo(name, title, version string) Option {
 // WithInitializeCapabilities sets the capabilities declared during the initialize
 // handshake. Nil (the default) omits `capabilities` from the wire entirely.
 //
-// Note: the SDK implements no experimental surface (decision R2), and
-// `requestAttestation` has no handler (decision R4), so enabling either is not normally
-// useful. Defaults are deliberately all-false.
+// Set RequestAttestation only when using a dispatcher with an Attestation handler.
 func WithInitializeCapabilities(c *InitializeCapabilities) Option {
 	return func(cfg *clientConfig) error {
 		cfg.initCapabilities = c

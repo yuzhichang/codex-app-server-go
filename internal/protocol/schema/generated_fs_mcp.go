@@ -49,6 +49,7 @@ type FsGetMetadataResponse struct {
 	IsFile       bool  `json:"isFile"`
 	IsSymlink    bool  `json:"isSymlink"`
 	ModifiedAtMs int64 `json:"modifiedAtMs"`
+	SizeBytes    int64 `json:"sizeBytes,omitempty"`
 }
 
 // FsReadDirectoryEntry mirrors the upstream `FsReadDirectoryEntry` definition.
@@ -118,11 +119,13 @@ type FsWriteFileResponse = struct{}
 
 // ListMcpServerStatusParams mirrors the upstream `ListMcpServerStatusParams` definition.
 type ListMcpServerStatusParams struct {
-	Cursor     string                 `json:"cursor,omitempty"`
-	Detail     *McpServerStatusDetail `json:"detail,omitempty"`
-	Limit      int64                  `json:"limit,omitempty"`
-	ServerName string                 `json:"serverName,omitempty"`
-	ThreadID   string                 `json:"threadId,omitempty"`
+	ConnectorID   string                 `json:"connectorId,omitempty"`
+	Cursor        string                 `json:"cursor,omitempty"`
+	Detail        *McpServerStatusDetail `json:"detail,omitempty"`
+	EnvironmentID string                 `json:"environmentId,omitempty"`
+	Limit         int64                  `json:"limit,omitempty"`
+	ServerName    string                 `json:"serverName,omitempty"`
+	ThreadID      string                 `json:"threadId,omitempty"`
 }
 
 // ListMcpServerStatusResponse mirrors the upstream `ListMcpServerStatusResponse` definition.
@@ -158,12 +161,14 @@ const (
 
 // McpResourceReadParams mirrors the upstream `McpResourceReadParams` definition.
 type McpResourceReadParams struct {
-	ConnectorID  string                 `json:"connectorId,omitempty"`
-	OriginCallID string                 `json:"originCallId,omitempty"`
-	Server       string                 `json:"server"`
-	Target       *McpResourceReadTarget `json:"target,omitempty"`
-	ThreadID     string                 `json:"threadId,omitempty"`
-	URI          string                 `json:"uri"`
+	Meta          map[string]any         `json:"_meta,omitempty"`
+	ConnectorID   string                 `json:"connectorId,omitempty"`
+	EnvironmentID string                 `json:"environmentId,omitempty"`
+	OriginCallID  string                 `json:"originCallId,omitempty"`
+	Server        string                 `json:"server"`
+	Target        *McpResourceReadTarget `json:"target,omitempty"`
+	ThreadID      string                 `json:"threadId,omitempty"`
+	URI           string                 `json:"uri"`
 }
 
 // McpResourceReadResponse mirrors the upstream `McpResourceReadResponse` definition.
@@ -239,6 +244,7 @@ type McpServerOauthLoginCompletedNotification struct {
 // McpServerOauthLoginParams mirrors the upstream `McpServerOauthLoginParams` definition.
 type McpServerOauthLoginParams struct {
 	ClientRegistration *McpServerOauthClientRegistration `json:"clientRegistration,omitempty"`
+	EnvironmentID      string                            `json:"environmentId,omitempty"`
 	Name               string                            `json:"name"`
 	Scopes             []string                          `json:"scopes,omitempty"`
 	ThreadID           string                            `json:"threadId,omitempty"`
@@ -274,7 +280,9 @@ const (
 // McpServerStatus mirrors the upstream `McpServerStatus` definition.
 type McpServerStatus struct {
 	AuthStatus         McpAuthStatus              `json:"authStatus"`
+	EnvironmentID      string                     `json:"environmentId,omitempty"`
 	HTTPOrigin         string                     `json:"httpOrigin,omitempty"`
+	HTTPURL            string                     `json:"httpUrl,omitempty"`
 	Name               string                     `json:"name"`
 	PluginID           string                     `json:"pluginId,omitempty"`
 	ResourceTemplates  []ResourceTemplate         `json:"resourceTemplates"`
@@ -297,6 +305,8 @@ const (
 
 // McpServerStatusUpdatedNotification mirrors the upstream `McpServerStatusUpdatedNotification` definition.
 type McpServerStatusUpdatedNotification struct {
+	DurationMs    int64                          `json:"durationMs,omitempty"`
+	EnvironmentID string                         `json:"environmentId,omitempty"`
 	Error         string                         `json:"error,omitempty"`
 	FailureReason *McpServerStartupFailureReason `json:"failureReason,omitempty"`
 	Name          string                         `json:"name"`
@@ -306,11 +316,12 @@ type McpServerStatusUpdatedNotification struct {
 
 // McpServerToolCallParams mirrors the upstream `McpServerToolCallParams` definition.
 type McpServerToolCallParams struct {
-	Meta      json.RawMessage `json:"_meta,omitempty"`
-	Arguments json.RawMessage `json:"arguments,omitempty"`
-	Server    string          `json:"server"`
-	ThreadID  string          `json:"threadId"`
-	Tool      string          `json:"tool"`
+	Meta          json.RawMessage `json:"_meta,omitempty"`
+	Arguments     json.RawMessage `json:"arguments,omitempty"`
+	EnvironmentID string          `json:"environmentId,omitempty"`
+	Server        string          `json:"server"`
+	ThreadID      string          `json:"threadId"`
+	Tool          string          `json:"tool"`
 }
 
 // McpServerToolCallResponse mirrors the upstream `McpServerToolCallResponse` definition.

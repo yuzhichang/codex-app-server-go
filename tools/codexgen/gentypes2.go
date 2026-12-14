@@ -62,7 +62,7 @@ func taggedUnion(spec *oObj) []taggedVariant {
 			return nil
 		}
 		matched := false
-		for _, field := range []string{"type", "kind"} {
+		for _, field := range []string{"type", "kind", "mode"} {
 			tag, ok := asObj(mustGet(props, field))
 			if !ok {
 				continue
@@ -201,6 +201,17 @@ func emitTaggedUnion(name string, variants []taggedVariant, defs map[string]any,
 			}
 			sub := combined.vals[field]
 			sig := fieldSignature(sub, defs)
+			// Provider IDs share a string representation across the open custom
+			// ID and the Bedrock/GCP enums. The other nullable patch strings
+			// distinguish an omitted field from an explicit JSON null.
+			if name == "ProviderSettingsPatch" {
+				switch field {
+				case "providerId":
+					sig = fieldSig{"string", true}
+				case "baseUrl", "envKey", "profile", "region", "credentialFile", "location", "projectId":
+					sig = fieldSig{"**string", true}
+				}
+			}
 			if _, ok := merged[field]; !ok {
 				order = append(order, field)
 				merged[field] = merged_{sig, sub}

@@ -213,35 +213,29 @@ func (c *Client) Ping(ctx context.Context) error {
 	return err
 }
 
-// ModelInfo describes a single model entry from the server's model/list RPC.
-type ModelInfo struct {
-	ID          string `json:"id"`
-	Model       string `json:"model"`
-	DisplayName string `json:"displayName"`
-	Description string `json:"description"`
-	Hidden      bool   `json:"hidden"`
-	IsDefault   bool   `json:"isDefault"`
+// SetProviderField writes a string in a ProviderSettingsPatch. A nil field leaves
+// the setting unchanged. Use ClearProviderField to remove an existing value.
+func SetProviderField(value string) **string {
+	field := &value
+	return &field
 }
 
-// modelListRequest is the payload for the model/list RPC.
-type modelListRequest struct {
-	IncludeHidden bool `json:"includeHidden"`
-}
+// ClearProviderField sends JSON null for a nullable provider setting.
+func ClearProviderField() **string { return new(*string) }
 
-// modelListResponse is the server's model/list reply.
-type modelListResponse struct {
-	Data []ModelInfo `json:"data"`
-}
-
-// ModelList returns the full model catalog from the server. When includeHidden
-// is true, hidden models are included. Results are not cached.
-func (c *Client) ModelList(ctx context.Context, includeHidden bool) ([]ModelInfo, error) {
-	var resp modelListResponse
-	req := modelListRequest{IncludeHidden: includeHidden}
+// ModelListPage returns one page of models, optionally scoped to a provider.
+func (c *Client) ModelListPage(ctx context.Context, req ModelListParams) (ModelListResponse, error) {
+	var resp ModelListResponse
 	if err := c.transport.Call(ctx, protocol.MethodModelList, req, &resp); err != nil {
-		return nil, err
+		return ModelListResponse{}, err
 	}
-	return resp.Data, nil
+	return resp, nil
+}
+
+// ModelList returns the model catalog for the default provider.
+func (c *Client) ModelList(ctx context.Context, includeHidden bool) ([]ModelInfo, error) {
+	page, err := c.ModelListPage(ctx, ModelListParams{IncludeHidden: includeHidden})
+	return page.Data, err
 }
 
 // Models returns the sorted list of model IDs supported by the connected server.

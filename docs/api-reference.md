@@ -1,11 +1,11 @@
 # API Reference
 
-Package: `github.com/zealbase/codex-app-server-go`
+Package: `github.com/yuzhichang/codex-app-server-go`
 
-Aligned to codex commit `14c8b7771ab2`; scope = **stable** only. Method coverage is generated
+Aligned to codex commit `50c90d2e9294`; scope = **stable** only. Method coverage is generated
 from `gen/method-surface.json` + `gen/implemented-methods.json` and enforced by
 `make conformance-strict` (see README for the current numbers). Signatures here are the
-public surface; run `go doc github.com/zealbase/codex-app-server-go` for the exhaustive,
+public surface; run `go doc github.com/yuzhichang/codex-app-server-go` for the exhaustive,
 always-current list.
 
 ## Client
@@ -91,8 +91,8 @@ func (c *Client) AccountRead(ctx context.Context) (AccountReadResult, error)
 func (c *Client) CancelLoginAccount(ctx context.Context, req CancelLoginAccountParams) (CancelLoginAccountResponse, error)
 func (c *Client) ConsumeAccountRateLimitResetCredit(ctx context.Context, req ConsumeAccountRateLimitResetCreditParams) (ConsumeAccountRateLimitResetCreditResponse, error)
 func (c *Client) GatewayOAuthCancel(ctx context.Context) (GatewayOAuthCancelResponse, error)
-func (c *Client) GatewayOAuthLogin(ctx context.Context) (GatewayOAuthLoginResponse, error)
-func (c *Client) GatewayOAuthRead(ctx context.Context) (GatewayOAuthReadResponse, error)
+func (c *Client) GatewayOAuthLogin(ctx context.Context, options ...NullableGatewayOAuthLoginParams) (GatewayOAuthLoginResponse, error)
+func (c *Client) GatewayOAuthRead(ctx context.Context, options ...NullableGatewayOAuthReadParams) (GatewayOAuthReadResponse, error)
 func (c *Client) GetAccountRateLimits(ctx context.Context, req NullableGetAccountRateLimitsParams) (GetAccountRateLimitsResponse, error)
 func (c *Client) GetAccountTokenUsage(ctx context.Context, req NullableGetAccountTokenUsageParams) (GetAccountTokenUsageResponse, error)
 func (c *Client) GetWorkspaceMessages(ctx context.Context) (GetWorkspaceMessagesResponse, error)
@@ -107,7 +107,11 @@ func (c *Client) SendAddCreditsNudgeEmail(ctx context.Context, req SendAddCredit
 
 ```go
 func (c *Client) ModelList(ctx context.Context, includeHidden bool) ([]ModelInfo, error)
+func (c *Client) ModelListPage(ctx context.Context, req ModelListParams) (ModelListResponse, error)
 func (c *Client) ModelProviderCapabilitiesRead(ctx context.Context) (ModelProviderCapabilities, error)
+func (c *Client) ModelProviderConfigWrite(ctx context.Context, req ModelProviderConfigWriteParams) (ModelProviderConfigWriteResponse, error)
+func (c *Client) ModelProviderDefaultSet(ctx context.Context, req ModelProviderDefaultSetParams) (ConfigWriteResponse, error)
+func (c *Client) ModelProviderList(ctx context.Context, req ModelProviderListParams) (ModelProviderListResponse, error)
 func (c *Client) Models(ctx context.Context) ([]string, error)
 ```
 
@@ -225,6 +229,8 @@ func (c *Client) ExternalAgentConfigImportHistoryRecord(ctx context.Context, req
 func (c *Client) FeedbackSave(ctx context.Context, req FeedbackSaveParams) (FeedbackSaveResponse, error)
 func (c *Client) FeedbackUpload(ctx context.Context, req FeedbackUploadParams) (FeedbackUploadResponse, error)
 func (c *Client) FuzzyFileSearch(ctx context.Context, req FuzzyFileSearchParams) (FuzzyFileSearchResponse, error)
+func (c *Client) GetAccountSecuritySetup(ctx context.Context) (GetAccountSecuritySetupResponse, error)
+func (c *Client) LoginAccount(ctx context.Context, req LoginAccountParams) (LoginAccountResponse, error)
 func (c *Client) PermissionProfileList(ctx context.Context, req PermissionProfileListParams) (PermissionProfileListResponse, error)
 func (c *Client) WindowsSandboxReadiness(ctx context.Context) (WindowsSandboxReadinessResponse, error)
 func (c *Client) WindowsSandboxSetupStart(ctx context.Context, req WindowsSandboxSetupStartParams) (WindowsSandboxSetupStartResponse, error)
@@ -405,13 +411,13 @@ Delivery contract: `publish` never blocks a producer; a slow subscriber is bound
 terminated through `Err()`/`Done()` rather than being silently dropped. Always handle
 termination (check `Err()`, or select on `Done()`), not just the `C()` channel.
 
-Typed notification payloads (62 of the 63 declared-stable notifications are typed):
+Typed notification payloads (63 of the 64 declared-stable notifications are typed):
 
 ```go
 type TurnStartedEvent struct { ThreadID, TurnID string; Turn *Turn }
 type TurnCompletedEvent struct { ThreadID, TurnID string; Status TurnStatus; Turn *Turn }
 type ItemStartedEvent struct { ThreadID, TurnID string; Item *Item }
-type ItemCompletedEvent struct { ThreadID, TurnID string; Item *Item }
+type ItemCompletedEvent struct { ThreadID, TurnID string; Item *Item; CompletedAtMS int64; ContentTokenCount *uint64 }
 type ThreadTokenUsageUpdatedEvent struct { ThreadID, TurnID string; TokenUsage *ThreadTokenUsage }
 type TurnDiffUpdatedEvent struct { ThreadID, TurnID string; Diff json.RawMessage }
 type TurnPlanUpdatedEvent struct { ThreadID, TurnID string; Plan json.RawMessage }
@@ -440,10 +446,11 @@ type RawNotificationEvent struct { ThreadID, TurnID, ItemID string } // unknown-
 // Extra notifications (events_extra.go)
 // NP1 thread/account lifecycle
 type ThreadDeletedEvent struct { ThreadID string }
+type ThreadSectionChangedEvent struct { ThreadID string; SectionID *string }
 type ThreadNameUpdatedEvent struct { ThreadID, ThreadName string }
 type ThreadCompactedEvent struct { ThreadID, TurnID string }
 type ThreadSettingsUpdatedEvent struct { ThreadID string; ThreadSettings json.RawMessage }
-type AccountUpdatedEvent struct { AuthMode, PlanType string }
+type AccountUpdatedEvent struct { AuthMode, PlanType string; Reason AccountUpdateReason }
 type AccountRateLimitsUpdatedEvent struct { RateLimits json.RawMessage }
 // NP2 warnings & model diagnostics
 type WarningEvent struct { ThreadID, Message string }
@@ -464,7 +471,7 @@ type HookStartedEvent struct { ThreadID, TurnID string; Run json.RawMessage }
 type HookCompletedEvent struct { ThreadID, TurnID string; Run json.RawMessage }
 type RawResponseItemCompletedEvent struct { ThreadID, TurnID string; Item json.RawMessage }
 // NP4 subsystem status
-type McpServerStatusUpdatedEvent struct { ThreadID, Name, Status, Error string }
+type McpServerStatusUpdatedEvent struct { ThreadID, Name, Status, Error, EnvironmentID string; DurationMS *uint64; FailureReason McpServerStartupFailureReason }
 type McpServerOauthLoginCompletedEvent struct { Name string; Success bool; Error string }
 type SkillsChangedEvent struct { Cursor string; Limit int; ThreadID string; ForceRefetch bool }
 type FsChangedEvent struct { WatchID string; ChangedPaths []string }
@@ -487,10 +494,42 @@ type ThreadRealtimeTranscriptDoneEvent struct { ThreadID, Role, Text string }
 // sdk/sessionRecovered, sdk/unhandledServerRequest, sdk/pendingApprovalLost
 ```
 
+## Provider configuration and account security
+
+Use `ModelProviderList` to read the configured providers and `ModelListPage` to filter
+models by provider. `ModelProviderConfigWrite` accepts a `ProviderSettingsPatch` for
+`customGateway`, `bedrock` or `gcp`. Omit a field to preserve it, use `SetProviderField`
+to set a string and `ClearProviderField` to send JSON null.
+
+```go
+updated, err := client.ModelProviderConfigWrite(ctx, codexgo.ModelProviderConfigWriteParams{
+    Settings: codexgo.ProviderSettingsPatch{
+        Type:       codexgo.ProviderSettingsPatchTypeCustomGateway,
+        ProviderID: "team",
+        BaseURL:    codexgo.SetProviderField("https://gateway.example.test/v1"),
+        EnvKey:     codexgo.ClearProviderField(),
+    },
+})
+```
+
+`ModelProviderDefaultSet` selects the default provider for new threads.
+`GetAccountSecuritySetup` returns an optional notice. For device login, pass a
+`*GatewayOAuthLoginParams` with `DeviceAuth` enabled to `GatewayOAuthLogin` and
+read the prompt's verification URL and user code. The zero-argument OAuth calls
+use the server default.
+
+Set `InitializeCapabilities.RequestAttestation` and supply `Dispatcher.Attestation`
+when the application can issue attestation tokens. A `humanCommand` request
+requires both `ExperimentalAPI` and `RequiredHumanApproval` and accepts only a
+one-time decision. Command actions are structured `CommandAction` objects.
+
 ## Core Request/Response Types
 
 ```go
 type ThreadStartParams struct {
+    ServiceName string
+    SessionStartSource *ThreadStartSource
+    ThreadSource *ThreadSource
     Model                 string             `json:"model,omitempty"`
     CWD                   string             `json:"cwd,omitempty"`
     ApprovalPolicy        *AskForApproval    `json:"approvalPolicy,omitempty"`
@@ -503,6 +542,13 @@ type ThreadStartParams struct {
 }
 
 type TurnStartParams struct {
+    DisabledPluginIDs []string
+    ParentTurnID string
+    RootTurnID string
+    ServiceTierForTurn string
+    ToolOutput *TurnToolOutput
+    TurnTrigger string
+    Personality *Personality
     ThreadID            string             `json:"threadId"`
     Input               []UserInput        `json:"input"` // required; tagged objects, not a string
     ClientUserMessageID string             `json:"clientUserMessageId,omitempty"`
@@ -533,6 +579,8 @@ type Thread struct {
 }
 
 type Turn struct {
+    ClientTurnID string
+    RootTurnID   string
     ID          string
     Items       []Item
     ItemsView   TurnItemsView

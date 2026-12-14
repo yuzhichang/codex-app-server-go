@@ -134,8 +134,9 @@ const (
 
 // AppToolConfig mirrors the upstream `AppToolConfig` definition.
 type AppToolConfig struct {
-	ApprovalMode *AppToolApproval `json:"approval_mode,omitempty"`
-	Enabled      bool             `json:"enabled,omitempty"`
+	ApprovalMode      *AppToolApproval   `json:"approval_mode,omitempty"`
+	ApprovalsReviewer *ApprovalsReviewer `json:"approvals_reviewer,omitempty"`
+	Enabled           bool               `json:"enabled,omitempty"`
 }
 
 // AppToolSummary mirrors the upstream `AppToolSummary` definition.

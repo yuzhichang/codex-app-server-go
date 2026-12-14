@@ -2,8 +2,8 @@
 
 > A typed Go client for the Codex app-server **v2** JSON-RPC protocol — drive AI coding agents from Go.
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/zealbase/codex-app-server-go.svg)](https://pkg.go.dev/github.com/zealbase/codex-app-server-go)
-[![Go Report Card](https://goreportcard.com/badge/github.com/zealbase/codex-app-server-go)](https://goreportcard.com/report/github.com/zealbase/codex-app-server-go)
+[![Go Reference](https://pkg.go.dev/badge/github.com/yuzhichang/codex-app-server-go.svg)](https://pkg.go.dev/github.com/yuzhichang/codex-app-server-go)
+[![Go Report Card](https://goreportcard.com/badge/github.com/yuzhichang/codex-app-server-go)](https://goreportcard.com/report/github.com/yuzhichang/codex-app-server-go)
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 [![Go version](https://img.shields.io/badge/go-1.25%2B-00ADD8?logo=go)](go.mod)
 [![Protocol](https://img.shields.io/badge/protocol-stable%20surface-orange)](internal/protocol/schema/version.go)
@@ -13,7 +13,7 @@
 
 <!-- coverage:start -->
 
-Aligned to codex commit `6ff1e1ca3b30fc8b914720681fcf5fe62e95f856`; scope = **stable** only.
+Aligned to codex commit `50c90d2e9294930c2a5ee77eb106498f1e2a096e`; scope = **stable** only.
 
 Every number below is generated from `gen/method-surface.json` and `gen/implemented-methods.json`, and enforced by `make conformance-strict`.
 
@@ -25,8 +25,8 @@ Every number below is generated from `gen/method-surface.json` and `gen/implemen
 | Thread | 27 | 27 | `approveGuardianDeniedAction` · `archive` · `attachment/add` · `attachment/list` · `attachment/remove` · `attachmentOwner/list` · `compact/start` · `delete` · `fork` · `goal/clear` · `goal/get` · `goal/set` · `inject_items` · `items/list` · `list` · `loaded/list` · `metadata/update` · `name/set` · `read` · `resume` · `revert` · `section/move` · `shellCommand` · `start` · `turns/list` · `unarchive` · `unsubscribe` |
 | Thread sections | 4 | 4 | `threadSection/create` · `threadSection/delete` · `threadSection/list` · `threadSection/update` |
 | Turn | 3 | 3 | `interrupt` · `start` · `steer` |
-| Account / Login | 12 | 12 | `gatewayOAuth/cancel` · `gatewayOAuth/login` · `gatewayOAuth/read` · `login/cancel` · `login/start` · `logout` · `rateLimitResetCredit/consume` · `rateLimits/read` · `read` · `sendAddCreditsNudgeEmail` · `usage/read` · `workspaceMessages/read` |
-| Models | 2 | 2 | `model/list` · `modelProvider/capabilities/read` |
+| Account / Login | 13 | 13 | `gatewayOAuth/cancel` · `gatewayOAuth/login` · `gatewayOAuth/read` · `login/cancel` · `login/start` · `logout` · `rateLimitResetCredit/consume` · `rateLimits/read` · `read` · `securitySetup/read` · `sendAddCreditsNudgeEmail` · `usage/read` · `workspaceMessages/read` |
+| Models | 5 | 5 | `model/list` · `modelProvider/capabilities/read` · `modelProvider/config/write` · `modelProvider/default/set` · `modelProvider/list` |
 | Review | 1 | 1 | `review/start` |
 | Config | 5 | 5 | `config/batchWrite` · `config/mcpServer/reload` · `config/read` · `config/value/write` · `configRequirements/read` |
 | Skills | 3 | 3 | `skills/config/write` · `skills/extraRoots/set` · `skills/list` |
@@ -46,10 +46,10 @@ Every number below is generated from `gen/method-surface.json` and `gen/implemen
 
 | Kind | Implemented | Declared |
 |---|:---:|:---:|
-| Notifications (typed decoders) | 62 | 63 |
-| Server-initiated requests (handlers) | 9 | 10 |
+| Notifications (typed decoders) | 63 | 64 |
+| Server-initiated requests (handlers) | 10 | 10 |
 
-**Total: 178 of 178 in-scope methods implemented** (5 deliberately not implemented, struck through above and listed in `gen/not-implemented.txt`, with a reason for each in `gen/whitelist.json`).
+**Total: 184 of 184 in-scope methods implemented** (4 deliberately not implemented, struck through above and listed in `gen/not-implemented.txt`, with a reason for each in `gen/whitelist.json`).
 
 Methods upstream marks `#[experimental]` are out of scope by decision R2 and are listed in `gen/not-in-scope.txt`.
 <!-- coverage:end -->
@@ -195,7 +195,7 @@ Three decisions shape what is and is not implemented. All are enforced mechanica
 |---|---|
 | **R2** | Experimental surface is not implemented. Upstream marks methods `#[experimental]`; they are listed in `gen/not-in-scope.txt`. The SDK also does not declare `experimentalApi` in its handshake by default. |
 | **R3** | If upstream removes or renames a method, the SDK migrates rather than keeping a compatibility shim. `gen/unknown-methods.txt` must stay empty. |
-| **R4** | A small set of stable methods is deliberately not implemented (legacy v1 approvals, attestation, a few v1 top-level calls). Each has a written reason in `gen/whitelist.json`. Unhandled server requests are still **answered** legally so the session continues, and reported via `sdk/unhandledServerRequest`. |
+| **R4** | The SDK excludes deprecated v1 calls and internal notifications omitted from the upstream export. Each has a written reason in `gen/whitelist.json`. Unhandled server requests are still **answered** legally so the session continues, and reported via `sdk/unhandledServerRequest`. |
 
 ### Upstream does not use JSON-RPC 2.0
 
@@ -210,11 +210,11 @@ implementation that both emits and requires the field. Its inbound workaround is
 ## Install
 
 ```bash
-go get github.com/zealbase/codex-app-server-go
+go get github.com/yuzhichang/codex-app-server-go
 ```
 
 ```go
-import codexgo "github.com/zealbase/codex-app-server-go"
+import codexgo "github.com/yuzhichang/codex-app-server-go"
 ```
 
 **Version:** `v0.2.0` · **Protocol:** Codex app-server **v2** · **Go:** 1.25+
@@ -328,7 +328,7 @@ Runnable programs under [`examples/`](examples). Each is `package main`, so
 
 ## Protocol reference
 
-This client targets the **Codex app-server v2** JSON-RPC schema. The canonical schema is
+This client targets the **Codex app-server v2** JSON-RPC schema from [Codex 0.177.4](https://github.com/openai/codex/releases/tag/rust-v0.177.4). The canonical schema is
 produced by the Codex binary itself:
 
 ```bash

@@ -95,9 +95,11 @@ type ItemStartedEvent struct {
 }
 
 type ItemCompletedEvent struct {
-	ThreadID string `json:"threadId,omitempty"`
-	TurnID   string `json:"turnId,omitempty"`
-	Item     *Item  `json:"item,omitempty"`
+	CompletedAtMS     int64   `json:"completedAtMs,omitempty"`
+	ContentTokenCount *uint64 `json:"contentTokenCount,omitempty"`
+	ThreadID          string  `json:"threadId,omitempty"`
+	TurnID            string  `json:"turnId,omitempty"`
+	Item              *Item   `json:"item,omitempty"`
 }
 
 // ThreadTokenUsageUpdatedEvent mirrors upstream `ThreadTokenUsageUpdatedNotification`:

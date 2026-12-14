@@ -7,13 +7,7 @@ import (
 	"testing"
 )
 
-// The hand-written marshallers below re-list every field of their struct in an `alias` type,
-// so a field added to the struct is silently dropped unless the marshaller is updated in
-// step. That is exactly how TurnStartParams.Skill became settable-but-never-sent, and the
-// WithSkill option that set it appeared to work for as long as nobody checked the wire -- its
-// test asserted the local field, not the payload.
-//
-// This pins the invariant: every field that can be set must reach the wire.
+// Exercise the wire encoding rather than just the values set by the options.
 func TestMarshalledParamsSendEveryField(t *testing.T) {
 	for _, v := range []any{TurnStartParams{}, TurnSteerParams{}, ThreadStartParams{}} {
 		name := reflect.TypeOf(v).Name()
@@ -62,6 +56,8 @@ func TestMarshalledParamsSendEveryField(t *testing.T) {
 func markerFor(t reflect.Type) (reflect.Value, bool) {
 	const marker = "__marker__"
 	switch t.Kind() {
+	case reflect.Bool:
+		return reflect.ValueOf(true), true
 	case reflect.String:
 		return reflect.ValueOf(marker).Convert(t), true
 	case reflect.Interface:

@@ -15,11 +15,6 @@
     "reason": "R4: v1 deprecated top-level method; deliberately not implemented. Also dropped by the upstream export."
   },
   {
-    "method": "attestation/generate",
-    "face": "server_request",
-    "reason": "R4: no handler. Default capabilities do not declare requestAttestation, so the server should not send it; if it does, T2.13 answers -32601 and records it."
-  },
-  {
     "method": "rawResponse/completed",
     "face": "server_notification",
     "reason": "Internal-only upstream (common.rs:1979 'This event is internal-only'); also excluded from the export. No decoder is provided."

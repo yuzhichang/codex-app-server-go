@@ -1,8 +1,8 @@
 # codex-go: Go SDK for the Codex app-server JSON-RPC protocol
-# Version: v0.2.0 | Aligned to codex commit 14c8b7771ab2 | Protocol schema: v2 (stable scope) | Module: github.com/zealbase/codex-app-server-go | Go 1.25+
+# Version: v0.2.0 | Aligned to codex commit 50c90d2e9294 | Protocol schema: v2 (stable scope) | Module: github.com/yuzhichang/codex-app-server-go | Go 1.25+
 
 ## Install
-go get github.com/zealbase/codex-app-server-go
+go get github.com/yuzhichang/codex-app-server-go
 
 ## Client creation
 client, err := codexgo.New(opts...)
@@ -141,8 +141,8 @@ func (c *Client) AccountRead(ctx context.Context) (AccountReadResult, error)
 func (c *Client) CancelLoginAccount(ctx context.Context, req CancelLoginAccountParams) (CancelLoginAccountResponse, error)
 func (c *Client) ConsumeAccountRateLimitResetCredit(ctx context.Context, req ConsumeAccountRateLimitResetCreditParams) (ConsumeAccountRateLimitResetCreditResponse, error)
 func (c *Client) GatewayOAuthCancel(ctx context.Context) (GatewayOAuthCancelResponse, error)
-func (c *Client) GatewayOAuthLogin(ctx context.Context) (GatewayOAuthLoginResponse, error)
-func (c *Client) GatewayOAuthRead(ctx context.Context) (GatewayOAuthReadResponse, error)
+func (c *Client) GatewayOAuthLogin(ctx context.Context, options ...NullableGatewayOAuthLoginParams) (GatewayOAuthLoginResponse, error)
+func (c *Client) GatewayOAuthRead(ctx context.Context, options ...NullableGatewayOAuthReadParams) (GatewayOAuthReadResponse, error)
 func (c *Client) GetAccountRateLimits(ctx context.Context, req NullableGetAccountRateLimitsParams) (GetAccountRateLimitsResponse, error)
 func (c *Client) GetAccountTokenUsage(ctx context.Context, req NullableGetAccountTokenUsageParams) (GetAccountTokenUsageResponse, error)
 func (c *Client) GetWorkspaceMessages(ctx context.Context) (GetWorkspaceMessagesResponse, error)
@@ -157,7 +157,11 @@ func (c *Client) SendAddCreditsNudgeEmail(ctx context.Context, req SendAddCredit
 
 ```go
 func (c *Client) ModelList(ctx context.Context, includeHidden bool) ([]ModelInfo, error)
+func (c *Client) ModelListPage(ctx context.Context, req ModelListParams) (ModelListResponse, error)
 func (c *Client) ModelProviderCapabilitiesRead(ctx context.Context) (ModelProviderCapabilities, error)
+func (c *Client) ModelProviderConfigWrite(ctx context.Context, req ModelProviderConfigWriteParams) (ModelProviderConfigWriteResponse, error)
+func (c *Client) ModelProviderDefaultSet(ctx context.Context, req ModelProviderDefaultSetParams) (ConfigWriteResponse, error)
+func (c *Client) ModelProviderList(ctx context.Context, req ModelProviderListParams) (ModelProviderListResponse, error)
 func (c *Client) Models(ctx context.Context) ([]string, error)
 ```
 
@@ -275,6 +279,8 @@ func (c *Client) ExternalAgentConfigImportHistoryRecord(ctx context.Context, req
 func (c *Client) FeedbackSave(ctx context.Context, req FeedbackSaveParams) (FeedbackSaveResponse, error)
 func (c *Client) FeedbackUpload(ctx context.Context, req FeedbackUploadParams) (FeedbackUploadResponse, error)
 func (c *Client) FuzzyFileSearch(ctx context.Context, req FuzzyFileSearchParams) (FuzzyFileSearchResponse, error)
+func (c *Client) GetAccountSecuritySetup(ctx context.Context) (GetAccountSecuritySetupResponse, error)
+func (c *Client) LoginAccount(ctx context.Context, req LoginAccountParams) (LoginAccountResponse, error)
 func (c *Client) PermissionProfileList(ctx context.Context, req PermissionProfileListParams) (PermissionProfileListResponse, error)
 func (c *Client) WindowsSandboxReadiness(ctx context.Context) (WindowsSandboxReadinessResponse, error)
 func (c *Client) WindowsSandboxSetupStart(ctx context.Context, req WindowsSandboxSetupStartParams) (WindowsSandboxSetupStartResponse, error)
@@ -362,7 +368,7 @@ HandleUserInputRequest(ctx, UserInputRequest) (UserInputResult, error)
 # Decision values: accept | acceptForSession | decline | cancel (+ exec/network policy amendments)
 # ApprovalHandler timeouts are refused by default (never granted); see Dispatcher.ApprovalTimeout.
 
-## Server-push notification types (62 of 63 declared-stable notifications are typed)
+## Server-push notification types (63 of 64 declared-stable notifications are typed)
 TurnStartedEvent, TurnCompletedEvent, ItemStartedEvent, ItemCompletedEvent,
 TurnDiffUpdatedEvent, TurnPlanUpdatedEvent, ThreadTokenUsageUpdatedEvent,
 ThreadStartedEvent, ThreadArchivedEvent, ThreadUnarchivedEvent, ThreadClosedEvent,
@@ -373,7 +379,7 @@ ItemReasoningSummaryTextDeltaEvent{Text}, ItemReasoningTextDeltaEvent{Text},
 ItemCommandExecutionOutputDeltaEvent{Delta}, ItemFileChangePatchUpdatedEvent,
 ItemAutoApprovalReviewStartedEvent, ItemAutoApprovalReviewCompletedEvent
 # Extra notifications (events_extra.go):
-ThreadDeletedEvent, ThreadNameUpdatedEvent, ThreadCompactedEvent, ThreadSettingsUpdatedEvent,
+ThreadDeletedEvent, ThreadNameUpdatedEvent, ThreadSectionChangedEvent, ThreadCompactedEvent, ThreadSettingsUpdatedEvent,
 AccountUpdatedEvent, AccountRateLimitsUpdatedEvent, WarningEvent, ConfigWarningEvent,
 DeprecationNoticeEvent, GuardianWarningEvent, WindowsWorldWritableWarningEvent,
 WindowsSandboxSetupCompletedEvent, ModelReroutedEvent, ModelVerificationEvent,

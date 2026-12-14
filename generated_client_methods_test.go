@@ -291,20 +291,32 @@ func TestGeneratedClientMethodsUseUpstreamWireMethods(t *testing.T) {
 			_, err := c.ReviewStart(ctx, *new(codexgo.ReviewStartParams))
 			return err
 		}},
-		{"ModelList", "model/list", func(ctx context.Context, c *codexgo.Client) error {
-			_, err := c.ModelList(ctx, false)
+		{"ModelListPage", "model/list", func(ctx context.Context, c *codexgo.Client) error {
+			_, err := c.ModelListPage(ctx, *new(codexgo.ModelListParams))
 			return err
 		}},
 		{"GatewayOAuthRead", "account/gatewayOAuth/read", func(ctx context.Context, c *codexgo.Client) error {
-			_, err := c.GatewayOAuthRead(ctx)
+			_, err := c.GatewayOAuthRead(ctx, *new(codexgo.NullableGatewayOAuthReadParams))
 			return err
 		}},
 		{"GatewayOAuthLogin", "account/gatewayOAuth/login", func(ctx context.Context, c *codexgo.Client) error {
-			_, err := c.GatewayOAuthLogin(ctx)
+			_, err := c.GatewayOAuthLogin(ctx, *new(codexgo.NullableGatewayOAuthLoginParams))
 			return err
 		}},
 		{"GatewayOAuthCancel", "account/gatewayOAuth/cancel", func(ctx context.Context, c *codexgo.Client) error {
 			_, err := c.GatewayOAuthCancel(ctx)
+			return err
+		}},
+		{"ModelProviderList", "modelProvider/list", func(ctx context.Context, c *codexgo.Client) error {
+			_, err := c.ModelProviderList(ctx, *new(codexgo.ModelProviderListParams))
+			return err
+		}},
+		{"ModelProviderConfigWrite", "modelProvider/config/write", func(ctx context.Context, c *codexgo.Client) error {
+			_, err := c.ModelProviderConfigWrite(ctx, *new(codexgo.ModelProviderConfigWriteParams))
+			return err
+		}},
+		{"ModelProviderDefaultSet", "modelProvider/default/set", func(ctx context.Context, c *codexgo.Client) error {
+			_, err := c.ModelProviderDefaultSet(ctx, *new(codexgo.ModelProviderDefaultSetParams))
 			return err
 		}},
 		{"ModelProviderCapabilitiesRead", "modelProvider/capabilities/read", func(ctx context.Context, c *codexgo.Client) error {
@@ -351,8 +363,8 @@ func TestGeneratedClientMethodsUseUpstreamWireMethods(t *testing.T) {
 			_, err := c.WindowsSandboxReadiness(ctx)
 			return err
 		}},
-		{"LoginAPIKey", "account/login/start", func(ctx context.Context, c *codexgo.Client) error {
-			err := c.LoginAPIKey(ctx, "")
+		{"LoginAccount", "account/login/start", func(ctx context.Context, c *codexgo.Client) error {
+			_, err := c.LoginAccount(ctx, *new(codexgo.LoginAccountParams))
 			return err
 		}},
 		{"CancelLoginAccount", "account/login/cancel", func(ctx context.Context, c *codexgo.Client) error {
@@ -361,6 +373,10 @@ func TestGeneratedClientMethodsUseUpstreamWireMethods(t *testing.T) {
 		}},
 		{"Logout", "account/logout", func(ctx context.Context, c *codexgo.Client) error {
 			err := c.Logout(ctx)
+			return err
+		}},
+		{"GetAccountSecuritySetup", "account/securitySetup/read", func(ctx context.Context, c *codexgo.Client) error {
+			_, err := c.GetAccountSecuritySetup(ctx)
 			return err
 		}},
 		{"GetAccountRateLimits", "account/rateLimits/read", func(ctx context.Context, c *codexgo.Client) error {
@@ -530,6 +546,7 @@ func TestGeneratedNotificationDecoders(t *testing.T) {
 		{"thread/goal/updated", "ThreadGoalUpdatedEvent"},
 		{"thread/name/updated", "ThreadNameUpdatedEvent"},
 		{"thread/reverted", "ThreadRevertedNotification"},
+		{"thread/section/changed", "ThreadSectionChangedEvent"},
 		{"thread/started", "ThreadStartedEvent"},
 		{"thread/status/changed", "ThreadStatusChangedEvent"},
 		{"thread/tokenUsage/updated", "ThreadTokenUsageUpdatedEvent"},

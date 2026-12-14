@@ -36,16 +36,22 @@ const (
 // Approval request/response types (not in the protocol schema definition).
 
 type CommandExecutionApprovalRequest struct {
-	ItemID                 string          `json:"itemId,omitempty"`
-	ThreadID               string          `json:"threadId,omitempty"`
-	TurnID                 string          `json:"turnId,omitempty"`
-	EnvironmentID          string          `json:"environmentId,omitempty"`
-	ApprovalID             string          `json:"approvalId,omitempty"`
-	Reason                 string          `json:"reason,omitempty"`
-	Command                string          `json:"command,omitempty"`
-	Cwd                    string          `json:"cwd,omitempty"`
-	CommandActions         []string        `json:"commandActions,omitempty"`
-	NetworkApprovalContext json.RawMessage `json:"networkApprovalContext,omitempty"`
+	Kind                            string                      `json:"kind,omitempty"`
+	StartedAtMs                     int64                       `json:"startedAtMs"`
+	ProposedExecpolicyAmendment     []string                    `json:"proposedExecpolicyAmendment,omitempty"`
+	ProposedNetworkPolicyAmendments []json.RawMessage           `json:"proposedNetworkPolicyAmendments,omitempty"`
+	AvailableDecisions              []json.RawMessage           `json:"availableDecisions,omitempty"`
+	AdditionalPermissions           json.RawMessage             `json:"additionalPermissions,omitempty"`
+	ItemID                          string                      `json:"itemId,omitempty"`
+	ThreadID                        string                      `json:"threadId,omitempty"`
+	TurnID                          string                      `json:"turnId,omitempty"`
+	EnvironmentID                   string                      `json:"environmentId,omitempty"`
+	ApprovalID                      string                      `json:"approvalId,omitempty"`
+	Reason                          string                      `json:"reason,omitempty"`
+	Command                         string                      `json:"command,omitempty"`
+	Cwd                             string                      `json:"cwd,omitempty"`
+	CommandActions                  []schematypes.CommandAction `json:"commandActions,omitempty"`
+	NetworkApprovalContext          json.RawMessage             `json:"networkApprovalContext,omitempty"`
 }
 
 type CommandExecutionApprovalResponse struct {
@@ -53,13 +59,14 @@ type CommandExecutionApprovalResponse struct {
 }
 
 type FileChangeApprovalRequest struct {
-	ItemID    string   `json:"itemId,omitempty"`
-	ThreadID  string   `json:"threadId,omitempty"`
-	TurnID    string   `json:"turnId,omitempty"`
-	Reason    string   `json:"reason,omitempty"`
-	GrantRoot string   `json:"grantRoot,omitempty"`
-	FilePaths []string `json:"filePaths,omitempty"`
-	Diff      string   `json:"diff,omitempty"`
+	StartedAtMs int64    `json:"startedAtMs"`
+	ItemID      string   `json:"itemId,omitempty"`
+	ThreadID    string   `json:"threadId,omitempty"`
+	TurnID      string   `json:"turnId,omitempty"`
+	Reason      string   `json:"reason,omitempty"`
+	GrantRoot   string   `json:"grantRoot,omitempty"`
+	FilePaths   []string `json:"filePaths,omitempty"`
+	Diff        string   `json:"diff,omitempty"`
 }
 
 type FileChangeApprovalResponse struct {
@@ -135,10 +142,12 @@ type UserInputQuestion struct {
 }
 
 type UserInputRequest struct {
-	ItemID    string              `json:"itemId,omitempty"`
-	ThreadID  string              `json:"threadId,omitempty"`
-	TurnID    string              `json:"turnId,omitempty"`
-	Questions []UserInputQuestion `json:"questions,omitempty"`
+	IsBlocking       bool                `json:"isBlocking"`
+	AutoResolutionMs *uint64             `json:"autoResolutionMs,omitempty"`
+	ItemID           string              `json:"itemId,omitempty"`
+	ThreadID         string              `json:"threadId,omitempty"`
+	TurnID           string              `json:"turnId,omitempty"`
+	Questions        []UserInputQuestion `json:"questions,omitempty"`
 }
 
 // UserInputAnswer is one question's answer.
@@ -196,6 +205,8 @@ type MCPServerElicitationRequest struct {
 type McpServerElicitationMode string
 
 const (
+	McpServerElicitationModeURL          McpServerElicitationMode = "url"
+	McpServerElicitationModeOpenAIFormV2 McpServerElicitationMode = "openaiForm"
 	// McpServerElicitationModeForm is a schema-driven form (MCP `elicitation/create`).
 	McpServerElicitationModeForm McpServerElicitationMode = "form"
 	// McpServerElicitationModeOpenAIForm is the legacy OpenAI form extension.
@@ -208,10 +219,13 @@ const (
 // McpServerElicitationRequestParams is a server-initiated request asking the client to
 // collect user input on behalf of an MCP server.
 type McpServerElicitationRequestParams struct {
-	ThreadID   string                   `json:"threadId"`
-	TurnID     string                   `json:"turnId,omitempty"`
-	ServerName string                   `json:"serverName"`
-	Mode       McpServerElicitationMode `json:"mode"`
+	EnvironmentID string                   `json:"environmentId,omitempty"`
+	ElicitationID string                   `json:"elicitationId,omitempty"`
+	URL           string                   `json:"url,omitempty"`
+	ThreadID      string                   `json:"threadId"`
+	TurnID        string                   `json:"turnId,omitempty"`
+	ServerName    string                   `json:"serverName"`
+	Mode          McpServerElicitationMode `json:"mode"`
 
 	// Fields below are the flattened union; which apply depends on Mode.
 	Meta            json.RawMessage `json:"_meta,omitempty"`
@@ -353,10 +367,8 @@ func (e *MethodNotFoundError) Error() string {
 // already test for the sentinel.
 func (e *MethodNotFoundError) Unwrap() error { return ErrUnsupportedServerRequest }
 
+type AttestationGenerateParams struct{}
+
 type AttestationGenerateResponse struct {
 	Token string `json:"token"`
-}
-
-type CurrentTimeReadResponse struct {
-	CurrentTimeAt int64 `json:"currentTimeAt"`
 }

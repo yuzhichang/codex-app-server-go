@@ -93,6 +93,21 @@ type AccountRateLimitsUpdatedNotification struct {
 	RateLimits RateLimitSnapshot `json:"rateLimits"`
 }
 
+// AccountSecuritySetupAction mirrors the upstream `AccountSecuritySetupAction` definition.
+type AccountSecuritySetupAction struct {
+	Label string `json:"label"`
+	URL   string `json:"url"`
+}
+
+// AccountSecuritySetupNotice mirrors the upstream `AccountSecuritySetupNotice` definition.
+type AccountSecuritySetupNotice struct {
+	AccountID   string                     `json:"accountId"`
+	Action      AccountSecuritySetupAction `json:"action"`
+	Description string                     `json:"description"`
+	Title       string                     `json:"title"`
+	UserID      string                     `json:"userId"`
+}
+
 // AccountTokenUsageDailyBucket mirrors the upstream `AccountTokenUsageDailyBucket` definition.
 type AccountTokenUsageDailyBucket struct {
 	StartDate string `json:"startDate"`
@@ -108,10 +123,19 @@ type AccountTokenUsageSummary struct {
 	PeakDailyTokens       int64 `json:"peakDailyTokens,omitempty"`
 }
 
+// AccountUpdateReason mirrors the upstream `AccountUpdateReason` enum.
+type AccountUpdateReason string
+
+const (
+	AccountUpdateReasonWorkspaceRoutingReady AccountUpdateReason = "workspaceRoutingReady"
+	AccountUpdateReasonUnknown               AccountUpdateReason = "unknown"
+)
+
 // AccountUpdatedNotification mirrors the upstream `AccountUpdatedNotification` definition.
 type AccountUpdatedNotification struct {
-	AuthMode *AuthMode `json:"authMode,omitempty"`
-	PlanType *PlanType `json:"planType,omitempty"`
+	AuthMode *AuthMode            `json:"authMode,omitempty"`
+	PlanType *PlanType            `json:"planType,omitempty"`
+	Reason   *AccountUpdateReason `json:"reason,omitempty"`
 }
 
 // AddCreditsNudgeCreditType mirrors the upstream `AddCreditsNudgeCreditType` enum.
@@ -156,6 +180,72 @@ type AgentMessageDeltaNotification struct {
 	ItemID   string `json:"itemId"`
 	ThreadID string `json:"threadId"`
 	TurnID   string `json:"turnId"`
+}
+
+// AgentMessageDisplay mirrors the upstream `AgentMessageDisplay` definition.
+//
+// Upstream declares it as a `mode`-tagged union of 3 variants (block, hide, show).
+// It is modelled as one flat struct with an explicit Mode discriminator
+// plus the union of every variant's fields, so no field is dropped and no variant is
+// rejected.
+//
+// Fields that disagree in type across variants, or that are themselves unions, are passed
+// through as json.RawMessage rather than guessed at.
+type AgentMessageDisplay struct {
+	Mode            string            `json:"mode"`
+	Annotation      AnswerAnnotation  `json:"annotation,omitempty"`
+	TrustedContacts TrustedContacts   `json:"trustedContacts,omitempty"`
+	Version         int64             `json:"version,omitempty"`
+	Replacement     AnswerReplacement `json:"replacement,omitempty"`
+	Reason          BlockReason       `json:"reason,omitempty"`
+}
+
+// AgentMessageDisplay discriminator values, matching the upstream variant tags.
+const (
+	AgentMessageDisplayModeShow  = "show"
+	AgentMessageDisplayModeHide  = "hide"
+	AgentMessageDisplayModeBlock = "block"
+)
+
+// MarshalJSON writes the fields belonging to the active variant, so a field required by
+// that variant survives an empty/zero value (the flat struct's omitempty would drop it).
+func (u AgentMessageDisplay) MarshalJSON() ([]byte, error) {
+	switch u.Mode {
+	case AgentMessageDisplayModeShow:
+		return json.Marshal(struct {
+			Mode            string           `json:"mode"`
+			Annotation      AnswerAnnotation `json:"annotation,omitempty"`
+			TrustedContacts TrustedContacts  `json:"trustedContacts"`
+			Version         int64            `json:"version"`
+		}{
+			Mode:            u.Mode,
+			Annotation:      u.Annotation,
+			TrustedContacts: u.TrustedContacts,
+			Version:         u.Version,
+		})
+	case AgentMessageDisplayModeHide:
+		return json.Marshal(struct {
+			Mode        string            `json:"mode"`
+			Version     int64             `json:"version"`
+			Replacement AnswerReplacement `json:"replacement"`
+		}{
+			Mode:        u.Mode,
+			Version:     u.Version,
+			Replacement: u.Replacement,
+		})
+	case AgentMessageDisplayModeBlock:
+		return json.Marshal(struct {
+			Mode    string      `json:"mode"`
+			Version int64       `json:"version"`
+			Reason  BlockReason `json:"reason"`
+		}{
+			Mode:    u.Mode,
+			Version: u.Version,
+			Reason:  u.Reason,
+		})
+	}
+	type plain AgentMessageDisplay
+	return json.Marshal(plain(u))
 }
 
 // AgentMessageInputContent mirrors the upstream `AgentMessageInputContent` definition.
@@ -204,6 +294,13 @@ func (u AgentMessageInputContent) MarshalJSON() ([]byte, error) {
 	return json.Marshal(plain(u))
 }
 
+// AgentMessageModeration mirrors the upstream `AgentMessageModeration` definition.
+type AgentMessageModeration struct {
+	Display                *AgentMessageDisplay    `json:"display,omitempty"`
+	Moderated              bool                    `json:"moderated"`
+	PromptWellbeingResults []PromptWellbeingResult `json:"promptWellbeingResults,omitempty"`
+}
+
 // AgentPath mirrors the upstream `AgentPath` definition.
 type AgentPath = string
 
@@ -218,6 +315,75 @@ const (
 // AnalyticsConfig mirrors the upstream `AnalyticsConfig` definition.
 type AnalyticsConfig struct {
 	Enabled bool `json:"enabled,omitempty"`
+}
+
+// AnswerAnnotation mirrors the upstream `AnswerAnnotation` definition.
+//
+// Upstream declares it as a `kind`-tagged union of 1 variants (wellbeingHelpline).
+// It is modelled as one flat struct with an explicit Kind discriminator
+// plus the union of every variant's fields, so no field is dropped and no variant is
+// rejected.
+//
+// Fields that disagree in type across variants, or that are themselves unions, are passed
+// through as json.RawMessage rather than guessed at.
+type AnswerAnnotation struct {
+	Kind    string          `json:"kind"`
+	Subject HelplineSubject `json:"subject,omitempty"`
+}
+
+// AnswerAnnotation discriminator values, matching the upstream variant tags.
+const (
+	AnswerAnnotationKindWellbeingHelpline = "wellbeingHelpline"
+)
+
+// MarshalJSON writes the fields belonging to the active variant, so a field required by
+// that variant survives an empty/zero value (the flat struct's omitempty would drop it).
+func (u AnswerAnnotation) MarshalJSON() ([]byte, error) {
+	switch u.Kind {
+	case AnswerAnnotationKindWellbeingHelpline:
+		return json.Marshal(struct {
+			Kind    string          `json:"kind"`
+			Subject HelplineSubject `json:"subject"`
+		}{
+			Kind:    u.Kind,
+			Subject: u.Subject,
+		})
+	}
+	type plain AnswerAnnotation
+	return json.Marshal(plain(u))
+}
+
+// AnswerReplacement mirrors the upstream `AnswerReplacement` definition.
+//
+// Upstream declares it as a `kind`-tagged union of 1 variants (wellbeingPromptHelpline).
+// It is modelled as one flat struct with an explicit Kind discriminator
+// plus the union of every variant's fields, so no field is dropped and no variant is
+// rejected.
+//
+// Fields that disagree in type across variants, or that are themselves unions, are passed
+// through as json.RawMessage rather than guessed at.
+type AnswerReplacement struct {
+	Kind string `json:"kind"`
+}
+
+// AnswerReplacement discriminator values, matching the upstream variant tags.
+const (
+	AnswerReplacementKindWellbeingPromptHelpline = "wellbeingPromptHelpline"
+)
+
+// MarshalJSON writes the fields belonging to the active variant, so a field required by
+// that variant survives an empty/zero value (the flat struct's omitempty would drop it).
+func (u AnswerReplacement) MarshalJSON() ([]byte, error) {
+	switch u.Kind {
+	case AnswerReplacementKindWellbeingPromptHelpline:
+		return json.Marshal(struct {
+			Kind string `json:"kind"`
+		}{
+			Kind: u.Kind,
+		})
+	}
+	type plain AnswerReplacement
+	return json.Marshal(plain(u))
 }
 
 // AsyncUserInputQuestion mirrors the upstream `AsyncUserInputQuestion` definition.
@@ -267,6 +433,60 @@ const (
 type AutoReviewRequirements struct {
 	IgnoreRules      []string `json:"ignoreRules,omitempty"`
 	RequiredOnModels []string `json:"requiredOnModels,omitempty"`
+}
+
+// BedrockProviderId mirrors the upstream `BedrockProviderId` enum.
+type BedrockProviderId string
+
+const (
+	BedrockProviderIdAmazonBedrock        BedrockProviderId = "amazon-bedrock"
+	BedrockProviderIdAmazonBedrockRuntime BedrockProviderId = "amazon-bedrock-runtime"
+)
+
+// BlockReason mirrors the upstream `BlockReason` definition.
+//
+// Upstream declares it as a `kind`-tagged union of 2 variants (cyber, protection).
+// It is modelled as one flat struct with an explicit Kind discriminator
+// plus the union of every variant's fields, so no field is dropped and no variant is
+// rejected.
+//
+// Fields that disagree in type across variants, or that are themselves unions, are passed
+// through as json.RawMessage rather than guessed at.
+type BlockReason struct {
+	Kind           string `json:"kind"`
+	ProtectionType string `json:"protectionType,omitempty"`
+	TrustedAccess  bool   `json:"trustedAccess,omitempty"`
+}
+
+// BlockReason discriminator values, matching the upstream variant tags.
+const (
+	BlockReasonKindProtection = "protection"
+	BlockReasonKindCyber      = "cyber"
+)
+
+// MarshalJSON writes the fields belonging to the active variant, so a field required by
+// that variant survives an empty/zero value (the flat struct's omitempty would drop it).
+func (u BlockReason) MarshalJSON() ([]byte, error) {
+	switch u.Kind {
+	case BlockReasonKindProtection:
+		return json.Marshal(struct {
+			Kind           string `json:"kind"`
+			ProtectionType string `json:"protectionType"`
+		}{
+			Kind:           u.Kind,
+			ProtectionType: u.ProtectionType,
+		})
+	case BlockReasonKindCyber:
+		return json.Marshal(struct {
+			Kind          string `json:"kind"`
+			TrustedAccess bool   `json:"trustedAccess,omitempty"`
+		}{
+			Kind:          u.Kind,
+			TrustedAccess: u.TrustedAccess,
+		})
+	}
+	type plain BlockReason
+	return json.Marshal(plain(u))
 }
 
 // BrowserUseAccessApprovalLifetime mirrors the upstream `BrowserUseAccessApprovalLifetime` enum.
@@ -834,11 +1054,13 @@ type ConfigRequirements struct {
 	AdditionalDeveloperInstructions      string                         `json:"additionalDeveloperInstructions,omitempty"`
 	AllowAppshots                        bool                           `json:"allowAppshots,omitempty"`
 	AllowBrowserAndComputerUse           bool                           `json:"allowBrowserAndComputerUse,omitempty"`
+	AllowLocal                           bool                           `json:"allowLocal,omitempty"`
 	AllowLoginShell                      bool                           `json:"allowLoginShell,omitempty"`
 	AllowManagedHooksOnly                bool                           `json:"allowManagedHooksOnly,omitempty"`
 	AllowRemoteControl                   bool                           `json:"allowRemoteControl,omitempty"`
 	AllowedApprovalPolicies              []AskForApproval               `json:"allowedApprovalPolicies,omitempty"`
 	AllowedLoginMethods                  []ForcedLoginMethod            `json:"allowedLoginMethods,omitempty"`
+	AllowedModelProviders                []string                       `json:"allowedModelProviders,omitempty"`
 	AllowedPermissionProfiles            map[string]bool                `json:"allowedPermissionProfiles,omitempty"`
 	AllowedSandboxModes                  []SandboxMode                  `json:"allowedSandboxModes,omitempty"`
 	AllowedWebSearchModes                []WebSearchMode                `json:"allowedWebSearchModes,omitempty"`
@@ -975,9 +1197,11 @@ func (u ContentItem) MarshalJSON() ([]byte, error) {
 	case ContentItemTypeInputAudio:
 		return json.Marshal(struct {
 			Type     string `json:"type"`
-			AudioURL string `json:"audio_url"`
+			FileID   string `json:"file_id,omitempty"`
+			AudioURL string `json:"audio_url,omitempty"`
 		}{
 			Type:     u.Type,
+			FileID:   u.FileID,
 			AudioURL: u.AudioURL,
 		})
 	case ContentItemTypeOutputText:
@@ -1017,6 +1241,16 @@ const (
 	CyberAccessProgramStandard     CyberAccessProgram = "standard"
 	CyberAccessProgramDaybreakBlue CyberAccessProgram = "daybreakBlue"
 	CyberAccessProgramDaybreakRed  CyberAccessProgram = "daybreakRed"
+)
+
+// DaybreakAvailability mirrors the upstream `DaybreakAvailability` enum.
+type DaybreakAvailability string
+
+const (
+	DaybreakAvailabilityAvailable           DaybreakAvailability = "available"
+	DaybreakAvailabilityEnrollmentRequired  DaybreakAvailability = "enrollmentRequired"
+	DaybreakAvailabilityUnavailableForModel DaybreakAvailability = "unavailableForModel"
+	DaybreakAvailabilityDefault             DaybreakAvailability = "default"
 )
 
 // DeprecationNoticeNotification mirrors the upstream `DeprecationNoticeNotification` definition.
@@ -1726,9 +1960,11 @@ func (u FunctionCallOutputContentItem) MarshalJSON() ([]byte, error) {
 	case FunctionCallOutputContentItemTypeInputAudio:
 		return json.Marshal(struct {
 			Type     string `json:"type"`
-			AudioURL string `json:"audio_url"`
+			FileID   string `json:"file_id,omitempty"`
+			AudioURL string `json:"audio_url,omitempty"`
 		}{
 			Type:     u.Type,
+			FileID:   u.FileID,
 			AudioURL: u.AudioURL,
 		})
 	case FunctionCallOutputContentItemTypeEncryptedContent:
@@ -1781,6 +2017,58 @@ type FuzzyFileSearchSessionUpdatedNotification struct {
 	SessionID string                  `json:"sessionId"`
 }
 
+// GatewayAuth mirrors the upstream `GatewayAuth` definition.
+//
+// Upstream declares it as a `mode`-tagged union of 3 variants (environmentVariable, externallyConfigured, none).
+// It is modelled as one flat struct with an explicit Mode discriminator
+// plus the union of every variant's fields, so no field is dropped and no variant is
+// rejected.
+//
+// Fields that disagree in type across variants, or that are themselves unions, are passed
+// through as json.RawMessage rather than guessed at.
+type GatewayAuth struct {
+	Mode   string `json:"mode"`
+	EnvKey string `json:"envKey,omitempty"`
+}
+
+// GatewayAuth discriminator values, matching the upstream variant tags.
+const (
+	GatewayAuthModeNone                 = "none"
+	GatewayAuthModeEnvironmentVariable  = "environmentVariable"
+	GatewayAuthModeExternallyConfigured = "externallyConfigured"
+)
+
+// MarshalJSON writes the fields belonging to the active variant, so a field required by
+// that variant survives an empty/zero value (the flat struct's omitempty would drop it).
+func (u GatewayAuth) MarshalJSON() ([]byte, error) {
+	switch u.Mode {
+	case GatewayAuthModeNone:
+		return json.Marshal(struct {
+			Mode string `json:"mode"`
+		}{
+			Mode: u.Mode,
+		})
+	case GatewayAuthModeEnvironmentVariable:
+		return json.Marshal(struct {
+			Mode   string `json:"mode"`
+			EnvKey string `json:"envKey"`
+		}{
+			Mode:   u.Mode,
+			EnvKey: u.EnvKey,
+		})
+	case GatewayAuthModeExternallyConfigured:
+		return json.Marshal(struct {
+			Mode   string `json:"mode"`
+			EnvKey string `json:"envKey,omitempty"`
+		}{
+			Mode:   u.Mode,
+			EnvKey: u.EnvKey,
+		})
+	}
+	type plain GatewayAuth
+	return json.Marshal(plain(u))
+}
+
 // GatewayOAuthCancelResponse mirrors the upstream `GatewayOAuthCancelResponse` definition.
 type GatewayOAuthCancelResponse = struct{}
 
@@ -1788,20 +2076,43 @@ type GatewayOAuthCancelResponse = struct{}
 type GatewayOAuthChangedNotification struct {
 	AuthURL    string             `json:"authUrl,omitempty"`
 	Error      string             `json:"error,omitempty"`
+	LoginID    string             `json:"loginId,omitempty"`
 	ProviderID string             `json:"providerId"`
 	Status     GatewayOAuthStatus `json:"status"`
 }
 
+// GatewayOAuthLoginParams mirrors the upstream `GatewayOAuthLoginParams` definition.
+type GatewayOAuthLoginParams struct {
+	DeviceAuth    bool                `json:"deviceAuth,omitempty"`
+	ModelProvider string              `json:"modelProvider,omitempty"`
+	Target        *GatewayOAuthTarget `json:"target,omitempty"`
+}
+
 // GatewayOAuthLoginResponse mirrors the upstream `GatewayOAuthLoginResponse` definition.
-type GatewayOAuthLoginResponse = struct{}
+type GatewayOAuthLoginResponse struct {
+	Prompt *GatewayOAuthPrompt `json:"prompt,omitempty"`
+}
+
+// GatewayOAuthPrompt mirrors the upstream `GatewayOAuthPrompt` definition.
+type GatewayOAuthPrompt struct {
+	LoginID         string `json:"loginId"`
+	UserCode        string `json:"userCode"`
+	VerificationURL string `json:"verificationUrl"`
+}
+
+// GatewayOAuthReadParams mirrors the upstream `GatewayOAuthReadParams` definition.
+type GatewayOAuthReadParams struct {
+	ModelProvider string `json:"modelProvider,omitempty"`
+}
 
 // GatewayOAuthReadResponse mirrors the upstream `GatewayOAuthReadResponse` definition.
 type GatewayOAuthReadResponse struct {
-	Error        string              `json:"error,omitempty"`
-	ProviderID   string              `json:"providerId"`
-	ProviderName string              `json:"providerName"`
-	Required     bool                `json:"required"`
-	Status       *GatewayOAuthStatus `json:"status,omitempty"`
+	Error              string              `json:"error,omitempty"`
+	ProviderID         string              `json:"providerId"`
+	ProviderName       string              `json:"providerName"`
+	Required           bool                `json:"required"`
+	Status             *GatewayOAuthStatus `json:"status,omitempty"`
+	SupportsDeviceAuth bool                `json:"supportsDeviceAuth,omitempty"`
 }
 
 // GatewayOAuthStatus mirrors the upstream `GatewayOAuthStatus` enum.
@@ -1814,6 +2125,46 @@ const (
 	GatewayOAuthStatusFailed    GatewayOAuthStatus = "failed"
 )
 
+// GatewayOAuthTarget mirrors the upstream `GatewayOAuthTarget` definition.
+//
+// Upstream declares it as a `kind`-tagged union of 1 variants (configServer).
+// It is modelled as one flat struct with an explicit Kind discriminator
+// plus the union of every variant's fields, so no field is dropped and no variant is
+// rejected.
+//
+// Fields that disagree in type across variants, or that are themselves unions, are passed
+// through as json.RawMessage rather than guessed at.
+type GatewayOAuthTarget struct {
+	Kind string `json:"kind"`
+}
+
+// GatewayOAuthTarget discriminator values, matching the upstream variant tags.
+const (
+	GatewayOAuthTargetKindConfigServer = "configServer"
+)
+
+// MarshalJSON writes the fields belonging to the active variant, so a field required by
+// that variant survives an empty/zero value (the flat struct's omitempty would drop it).
+func (u GatewayOAuthTarget) MarshalJSON() ([]byte, error) {
+	switch u.Kind {
+	case GatewayOAuthTargetKindConfigServer:
+		return json.Marshal(struct {
+			Kind string `json:"kind"`
+		}{
+			Kind: u.Kind,
+		})
+	}
+	type plain GatewayOAuthTarget
+	return json.Marshal(plain(u))
+}
+
+// GcpProviderId mirrors the upstream `GcpProviderId` enum.
+type GcpProviderId string
+
+const (
+	GcpProviderIdGcp GcpProviderId = "gcp"
+)
+
 // GetAccountParams mirrors the upstream `GetAccountParams` definition.
 type GetAccountParams struct {
 	RefreshToken bool `json:"refreshToken,omitempty"`
@@ -1821,8 +2172,9 @@ type GetAccountParams struct {
 
 // GetAccountRateLimitsParams mirrors the upstream `GetAccountRateLimitsParams` definition.
 type GetAccountRateLimitsParams struct {
-	ExcludeResetCreditDetails bool `json:"excludeResetCreditDetails,omitempty"`
-	SupportsLunaReserve       bool `json:"supportsLunaReserve,omitempty"`
+	ExcludeResetCreditDetails bool   `json:"excludeResetCreditDetails,omitempty"`
+	SupportsLunaReserve       bool   `json:"supportsLunaReserve,omitempty"`
+	ThreadID                  string `json:"threadId,omitempty"`
 }
 
 // GetAccountRateLimitsResponse mirrors the upstream `GetAccountRateLimitsResponse` definition.
@@ -1839,6 +2191,12 @@ type GetAccountRateLimitsResponse struct {
 type GetAccountResponse struct {
 	Account            *Account `json:"account,omitempty"`
 	RequiresOpenaiAuth bool     `json:"requiresOpenaiAuth"`
+	UserID             string   `json:"userId,omitempty"`
+}
+
+// GetAccountSecuritySetupResponse mirrors the upstream `GetAccountSecuritySetupResponse` definition.
+type GetAccountSecuritySetupResponse struct {
+	Notice *AccountSecuritySetupNotice `json:"notice,omitempty"`
 }
 
 // GetAccountTokenUsageParams mirrors the upstream `GetAccountTokenUsageParams` definition.
@@ -2062,6 +2420,14 @@ type GuardianWarningNotification struct {
 	ThreadID string `json:"threadId"`
 }
 
+// HelplineSubject mirrors the upstream `HelplineSubject` enum.
+type HelplineSubject string
+
+const (
+	HelplineSubjectAnswer HelplineSubject = "answer"
+	HelplineSubjectPrompt HelplineSubject = "prompt"
+)
+
 // HookCompletedNotification mirrors the upstream `HookCompletedNotification` definition.
 type HookCompletedNotification struct {
 	Run      HookRunSummary `json:"run"`
@@ -2281,8 +2647,8 @@ func (u ImageGenerationFailure) MarshalJSON() ([]byte, error) {
 
 // ImageGenerationInputImage mirrors the upstream `ImageGenerationInputImage` definition.
 type ImageGenerationInputImage struct {
-	Path   AbsolutePathBuf `json:"path"`
-	Sha256 string          `json:"sha256"`
+	Path   LegacyAppPathString `json:"path"`
+	Sha256 string              `json:"sha256"`
 }
 
 // InAppBrowserRequirements mirrors the upstream `InAppBrowserRequirements` definition.
@@ -2306,10 +2672,11 @@ type InternalChatMessageMetadataPassthrough struct {
 
 // ItemCompletedNotification mirrors the upstream `ItemCompletedNotification` definition.
 type ItemCompletedNotification struct {
-	CompletedAtMs int64      `json:"completedAtMs"`
-	Item          ThreadItem `json:"item"`
-	ThreadID      string     `json:"threadId"`
-	TurnID        string     `json:"turnId"`
+	CompletedAtMs     int64      `json:"completedAtMs"`
+	ContentTokenCount int64      `json:"contentTokenCount,omitempty"`
+	Item              ThreadItem `json:"item"`
+	ThreadID          string     `json:"threadId"`
+	TurnID            string     `json:"turnId"`
 }
 
 // ItemGuardianApprovalReviewCompletedNotification mirrors the upstream `ItemGuardianApprovalReviewCompletedNotification` definition.
@@ -2414,18 +2781,19 @@ const (
 // Fields that disagree in type across variants, or that are themselves unions, are passed
 // through as json.RawMessage rather than guessed at.
 type LoginAccountParams struct {
-	Type                      string        `json:"type"`
-	APIKey                    string        `json:"apiKey,omitempty"`
-	AppBrand                  LoginAppBrand `json:"appBrand,omitempty"`
-	CodexStreamlinedLogin     bool          `json:"codexStreamlinedLogin,omitempty"`
-	UseHostedLoginSuccessPage bool          `json:"useHostedLoginSuccessPage,omitempty"`
-	AccessToken               string        `json:"accessToken,omitempty"`
-	ChatgptAccountID          string        `json:"chatgptAccountId,omitempty"`
-	ChatgptPlanType           string        `json:"chatgptPlanType,omitempty"`
-	Region                    string        `json:"region,omitempty"`
-	AccessKeyID               string        `json:"accessKeyId,omitempty"`
-	SecretAccessKey           string        `json:"secretAccessKey,omitempty"`
-	SessionToken              string        `json:"sessionToken,omitempty"`
+	Type                      string            `json:"type"`
+	APIKey                    string            `json:"apiKey,omitempty"`
+	AppBrand                  LoginAppBrand     `json:"appBrand,omitempty"`
+	CodexStreamlinedLogin     bool              `json:"codexStreamlinedLogin,omitempty"`
+	UseHostedLoginSuccessPage bool              `json:"useHostedLoginSuccessPage,omitempty"`
+	AccessToken               string            `json:"accessToken,omitempty"`
+	ChatgptAccountID          string            `json:"chatgptAccountId,omitempty"`
+	ChatgptPlanType           string            `json:"chatgptPlanType,omitempty"`
+	ProviderID                BedrockProviderId `json:"providerId,omitempty"`
+	Region                    string            `json:"region,omitempty"`
+	AccessKeyID               string            `json:"accessKeyId,omitempty"`
+	SecretAccessKey           string            `json:"secretAccessKey,omitempty"`
+	SessionToken              string            `json:"sessionToken,omitempty"`
 }
 
 // LoginAccountParams discriminator values, matching the upstream variant tags.
@@ -2482,23 +2850,27 @@ func (u LoginAccountParams) MarshalJSON() ([]byte, error) {
 		})
 	case LoginAccountParamsTypeAmazonBedrock:
 		return json.Marshal(struct {
-			Type   string `json:"type"`
-			APIKey string `json:"apiKey"`
-			Region string `json:"region"`
+			Type       string            `json:"type"`
+			APIKey     string            `json:"apiKey"`
+			ProviderID BedrockProviderId `json:"providerId,omitempty"`
+			Region     string            `json:"region"`
 		}{
-			Type:   u.Type,
-			APIKey: u.APIKey,
-			Region: u.Region,
+			Type:       u.Type,
+			APIKey:     u.APIKey,
+			ProviderID: u.ProviderID,
+			Region:     u.Region,
 		})
 	case LoginAccountParamsTypeAmazonBedrockAccessKeys:
 		return json.Marshal(struct {
-			Type            string `json:"type"`
-			Region          string `json:"region"`
-			AccessKeyID     string `json:"accessKeyId"`
-			SecretAccessKey string `json:"secretAccessKey"`
-			SessionToken    string `json:"sessionToken,omitempty"`
+			Type            string            `json:"type"`
+			ProviderID      BedrockProviderId `json:"providerId,omitempty"`
+			Region          string            `json:"region"`
+			AccessKeyID     string            `json:"accessKeyId"`
+			SecretAccessKey string            `json:"secretAccessKey"`
+			SessionToken    string            `json:"sessionToken,omitempty"`
 		}{
 			Type:            u.Type,
+			ProviderID:      u.ProviderID,
 			Region:          u.Region,
 			AccessKeyID:     u.AccessKeyID,
 			SecretAccessKey: u.SecretAccessKey,
@@ -2684,7 +3056,8 @@ type Model struct {
 
 // ModelAccessPrograms mirrors the upstream `ModelAccessPrograms` definition.
 type ModelAccessPrograms struct {
-	Cyber []CyberAccessProgram `json:"cyber"`
+	Cyber                []CyberAccessProgram `json:"cyber"`
+	DaybreakAvailability DaybreakAvailability `json:"daybreakAvailability,omitempty"`
 }
 
 // ModelAvailabilityNux mirrors the upstream `ModelAvailabilityNux` definition.
@@ -2697,6 +3070,7 @@ type ModelListParams struct {
 	Cursor        string `json:"cursor,omitempty"`
 	IncludeHidden bool   `json:"includeHidden,omitempty"`
 	Limit         int64  `json:"limit,omitempty"`
+	ModelProvider string `json:"modelProvider,omitempty"`
 }
 
 // ModelListResponse mirrors the upstream `ModelListResponse` definition.
@@ -2712,6 +3086,40 @@ type ModelProviderCapabilitiesReadParams = struct{}
 type ModelProviderCapabilitiesReadResponse struct {
 	ImageGeneration bool `json:"imageGeneration"`
 	WebSearch       bool `json:"webSearch"`
+}
+
+// ModelProviderConfigWriteParams mirrors the upstream `ModelProviderConfigWriteParams` definition.
+type ModelProviderConfigWriteParams struct {
+	Settings ProviderSettingsPatch `json:"settings"`
+}
+
+// ModelProviderConfigWriteResponse mirrors the upstream `ModelProviderConfigWriteResponse` definition.
+type ModelProviderConfigWriteResponse struct {
+	Provider ModelProviderSummary `json:"provider"`
+}
+
+// ModelProviderDefaultSetParams mirrors the upstream `ModelProviderDefaultSetParams` definition.
+type ModelProviderDefaultSetParams struct {
+	ProviderID string `json:"providerId"`
+}
+
+// ModelProviderListParams mirrors the upstream `ModelProviderListParams` definition.
+type ModelProviderListParams = struct{}
+
+// ModelProviderListResponse mirrors the upstream `ModelProviderListResponse` definition.
+type ModelProviderListResponse struct {
+	CanChangeDefault  bool                   `json:"canChangeDefault"`
+	Data              []ModelProviderSummary `json:"data"`
+	DefaultProviderID string                 `json:"defaultProviderId"`
+}
+
+// ModelProviderSummary mirrors the upstream `ModelProviderSummary` definition.
+type ModelProviderSummary struct {
+	BaseURL  string           `json:"baseUrl,omitempty"`
+	CanEdit  bool             `json:"canEdit"`
+	ID       string           `json:"id"`
+	Name     string           `json:"name"`
+	Settings ProviderSettings `json:"settings"`
 }
 
 // ModelRerouteReason mirrors the upstream `ModelRerouteReason` enum.
@@ -2817,6 +3225,12 @@ const (
 	NonSteerableTurnKindReview  NonSteerableTurnKind = "review"
 	NonSteerableTurnKindCompact NonSteerableTurnKind = "compact"
 )
+
+// NullableGatewayOAuthLoginParams mirrors the upstream `NullableGatewayOAuthLoginParams` definition.
+type NullableGatewayOAuthLoginParams = *GatewayOAuthLoginParams
+
+// NullableGatewayOAuthReadParams mirrors the upstream `NullableGatewayOAuthReadParams` definition.
+type NullableGatewayOAuthReadParams = *GatewayOAuthReadParams
 
 // NullableGetAccountRateLimitsParams mirrors the upstream `NullableGetAccountRateLimitsParams` definition.
 type NullableGetAccountRateLimitsParams = *GetAccountRateLimitsParams
@@ -2961,16 +3375,19 @@ const (
 
 // OtelRequirements mirrors the upstream `OtelRequirements` definition.
 type OtelRequirements struct {
-	Environment            string                       `json:"environment,omitempty"`
-	Exporter               *OtelExporter                `json:"exporter,omitempty"`
-	LogAgentResponses      bool                         `json:"log_agent_responses,omitempty"`
-	LogGuardianAssessments bool                         `json:"log_guardian_assessments,omitempty"`
-	LogUserPrompt          bool                         `json:"log_user_prompt,omitempty"`
-	MetricsExporter        *OtelExporter                `json:"metrics_exporter,omitempty"`
-	SpanAttributes         map[string]string            `json:"span_attributes,omitempty"`
-	ToolResult             *OtelToolResultLogConfig     `json:"tool_result,omitempty"`
-	TraceExporter          *OtelExporter                `json:"trace_exporter,omitempty"`
-	Tracestate             map[string]map[string]string `json:"tracestate,omitempty"`
+	Environment                    string                       `json:"environment,omitempty"`
+	Exporter                       *OtelExporter                `json:"exporter,omitempty"`
+	HeadersHelper                  string                       `json:"headers_helper,omitempty"`
+	HeadersHelperRefreshIntervalMs int64                        `json:"headers_helper_refresh_interval_ms,omitempty"`
+	LogAgentResponses              bool                         `json:"log_agent_responses,omitempty"`
+	LogGuardianAssessments         bool                         `json:"log_guardian_assessments,omitempty"`
+	LogSseDeltas                   bool                         `json:"log_sse_deltas,omitempty"`
+	LogUserPrompt                  bool                         `json:"log_user_prompt,omitempty"`
+	MetricsExporter                *OtelExporter                `json:"metrics_exporter,omitempty"`
+	SpanAttributes                 map[string]string            `json:"span_attributes,omitempty"`
+	ToolResult                     *OtelToolResultLogConfig     `json:"tool_result,omitempty"`
+	TraceExporter                  *OtelExporter                `json:"trace_exporter,omitempty"`
+	Tracestate                     map[string]map[string]string `json:"tracestate,omitempty"`
 }
 
 // OtelTlsConfig mirrors the upstream `OtelTlsConfig` definition.
@@ -3104,6 +3521,9 @@ const (
 	PlanTypeSelfServeBusinessUsageBased PlanType = "self_serve_business_usage_based"
 	PlanTypeBusiness                    PlanType = "business"
 	PlanTypeEnt26                       PlanType = "ent26"
+	PlanTypeHcConsumption               PlanType = "hc_consumption"
+	PlanTypeLaw                         PlanType = "law"
+	PlanTypeFinserv                     PlanType = "finserv"
 	PlanTypeEnterpriseCbpAutomation     PlanType = "enterprise_cbp_automation"
 	PlanTypeEnterpriseCbpUsageBased     PlanType = "enterprise_cbp_usage_based"
 	PlanTypeEnterprise                  PlanType = "enterprise"
@@ -3114,6 +3534,163 @@ const (
 	PlanTypeSciPlus                     PlanType = "sci_plus"
 	PlanTypeUnknown                     PlanType = "unknown"
 )
+
+// PromptWellbeingResult mirrors the upstream `PromptWellbeingResult` definition.
+type PromptWellbeingResult struct {
+	InputItemID string             `json:"inputItemId"`
+	Labels      []string           `json:"labels"`
+	Scores      map[string]float64 `json:"scores"`
+}
+
+// ProviderSettings mirrors the upstream `ProviderSettings` definition.
+//
+// Upstream declares it as a `type`-tagged union of 4 variants (bedrock, customGateway, gcp, openai).
+// It is modelled as one flat struct with an explicit Type discriminator
+// plus the union of every variant's fields, so no field is dropped and no variant is
+// rejected.
+//
+// Fields that disagree in type across variants, or that are themselves unions, are passed
+// through as json.RawMessage rather than guessed at.
+type ProviderSettings struct {
+	Type           string      `json:"type"`
+	Auth           GatewayAuth `json:"auth,omitempty"`
+	Profile        string      `json:"profile,omitempty"`
+	Region         string      `json:"region,omitempty"`
+	CredentialFile string      `json:"credentialFile,omitempty"`
+	Location       string      `json:"location,omitempty"`
+	ProjectID      string      `json:"projectId,omitempty"`
+}
+
+// ProviderSettings discriminator values, matching the upstream variant tags.
+const (
+	ProviderSettingsTypeOpenai        = "openai"
+	ProviderSettingsTypeCustomGateway = "customGateway"
+	ProviderSettingsTypeBedrock       = "bedrock"
+	ProviderSettingsTypeGcp           = "gcp"
+)
+
+// MarshalJSON writes the fields belonging to the active variant, so a field required by
+// that variant survives an empty/zero value (the flat struct's omitempty would drop it).
+func (u ProviderSettings) MarshalJSON() ([]byte, error) {
+	switch u.Type {
+	case ProviderSettingsTypeOpenai:
+		return json.Marshal(struct {
+			Type string `json:"type"`
+		}{
+			Type: u.Type,
+		})
+	case ProviderSettingsTypeCustomGateway:
+		return json.Marshal(struct {
+			Type string      `json:"type"`
+			Auth GatewayAuth `json:"auth"`
+		}{
+			Type: u.Type,
+			Auth: u.Auth,
+		})
+	case ProviderSettingsTypeBedrock:
+		return json.Marshal(struct {
+			Type    string `json:"type"`
+			Profile string `json:"profile,omitempty"`
+			Region  string `json:"region,omitempty"`
+		}{
+			Type:    u.Type,
+			Profile: u.Profile,
+			Region:  u.Region,
+		})
+	case ProviderSettingsTypeGcp:
+		return json.Marshal(struct {
+			Type           string `json:"type"`
+			CredentialFile string `json:"credentialFile,omitempty"`
+			Location       string `json:"location,omitempty"`
+			ProjectID      string `json:"projectId,omitempty"`
+		}{
+			Type:           u.Type,
+			CredentialFile: u.CredentialFile,
+			Location:       u.Location,
+			ProjectID:      u.ProjectID,
+		})
+	}
+	type plain ProviderSettings
+	return json.Marshal(plain(u))
+}
+
+// ProviderSettingsPatch mirrors the upstream `ProviderSettingsPatch` definition.
+//
+// Upstream declares it as a `type`-tagged union of 3 variants (bedrock, customGateway, gcp).
+// It is modelled as one flat struct with an explicit Type discriminator
+// plus the union of every variant's fields, so no field is dropped and no variant is
+// rejected.
+//
+// Fields that disagree in type across variants, or that are themselves unions, are passed
+// through as json.RawMessage rather than guessed at.
+type ProviderSettingsPatch struct {
+	Type           string   `json:"type"`
+	BaseURL        **string `json:"baseUrl,omitempty"`
+	EnvKey         **string `json:"envKey,omitempty"`
+	Name           string   `json:"name,omitempty"`
+	ProviderID     string   `json:"providerId,omitempty"`
+	Profile        **string `json:"profile,omitempty"`
+	Region         **string `json:"region,omitempty"`
+	CredentialFile **string `json:"credentialFile,omitempty"`
+	Location       **string `json:"location,omitempty"`
+	ProjectID      **string `json:"projectId,omitempty"`
+}
+
+// ProviderSettingsPatch discriminator values, matching the upstream variant tags.
+const (
+	ProviderSettingsPatchTypeCustomGateway = "customGateway"
+	ProviderSettingsPatchTypeBedrock       = "bedrock"
+	ProviderSettingsPatchTypeGcp           = "gcp"
+)
+
+// MarshalJSON writes the fields belonging to the active variant, so a field required by
+// that variant survives an empty/zero value (the flat struct's omitempty would drop it).
+func (u ProviderSettingsPatch) MarshalJSON() ([]byte, error) {
+	switch u.Type {
+	case ProviderSettingsPatchTypeCustomGateway:
+		return json.Marshal(struct {
+			Type       string   `json:"type"`
+			BaseURL    **string `json:"baseUrl,omitempty"`
+			EnvKey     **string `json:"envKey,omitempty"`
+			Name       string   `json:"name,omitempty"`
+			ProviderID string   `json:"providerId,omitempty"`
+		}{
+			Type:       u.Type,
+			BaseURL:    u.BaseURL,
+			EnvKey:     u.EnvKey,
+			Name:       u.Name,
+			ProviderID: u.ProviderID,
+		})
+	case ProviderSettingsPatchTypeBedrock:
+		return json.Marshal(struct {
+			Type       string   `json:"type"`
+			ProviderID string   `json:"providerId"`
+			Profile    **string `json:"profile,omitempty"`
+			Region     **string `json:"region,omitempty"`
+		}{
+			Type:       u.Type,
+			ProviderID: u.ProviderID,
+			Profile:    u.Profile,
+			Region:     u.Region,
+		})
+	case ProviderSettingsPatchTypeGcp:
+		return json.Marshal(struct {
+			Type           string   `json:"type"`
+			ProviderID     string   `json:"providerId"`
+			CredentialFile **string `json:"credentialFile,omitempty"`
+			Location       **string `json:"location,omitempty"`
+			ProjectID      **string `json:"projectId,omitempty"`
+		}{
+			Type:           u.Type,
+			ProviderID:     u.ProviderID,
+			CredentialFile: u.CredentialFile,
+			Location:       u.Location,
+			ProjectID:      u.ProjectID,
+		})
+	}
+	type plain ProviderSettingsPatch
+	return json.Marshal(plain(u))
+}
 
 // RateLimitReachedType mirrors the upstream `RateLimitReachedType` enum.
 type RateLimitReachedType string
@@ -4222,11 +4799,20 @@ const (
 
 // SpendControlLimitSnapshot mirrors the upstream `SpendControlLimitSnapshot` definition.
 type SpendControlLimitSnapshot struct {
-	Limit            string `json:"limit"`
-	RemainingPercent int64  `json:"remainingPercent"`
-	ResetsAt         int64  `json:"resetsAt"`
-	Used             string `json:"used"`
+	Limit            string           `json:"limit"`
+	RemainingPercent int64            `json:"remainingPercent"`
+	ResetsAt         int64            `json:"resetsAt"`
+	Unit             SpendControlUnit `json:"unit,omitempty"`
+	Used             string           `json:"used"`
 }
+
+// SpendControlUnit mirrors the upstream `SpendControlUnit` enum.
+type SpendControlUnit string
+
+const (
+	SpendControlUnitCredit SpendControlUnit = "credit"
+	SpendControlUnitUsd    SpendControlUnit = "usd"
+)
 
 // SubAgentActivityKind mirrors the upstream `SubAgentActivityKind` enum.
 type SubAgentActivityKind string
@@ -4702,6 +5288,7 @@ type ThreadItem struct {
 	Fragments             []HookPromptFragment               `json:"fragments,omitempty"`
 	Delivery              AgentMessageDelivery               `json:"delivery,omitempty"`
 	MemoryCitation        MemoryCitation                     `json:"memoryCitation,omitempty"`
+	Moderation            AgentMessageModeration             `json:"moderation,omitempty"`
 	Phase                 MessagePhase                       `json:"phase,omitempty"`
 	Questions             []AsyncUserInputQuestion           `json:"questions,omitempty"`
 	Text                  string                             `json:"text,omitempty"`
@@ -4723,6 +5310,7 @@ type ThreadItem struct {
 	Changes               []FileUpdateChange                 `json:"changes,omitempty"`
 	AppContext            McpToolCallAppContext              `json:"appContext,omitempty"`
 	Arguments             json.RawMessage                    `json:"arguments,omitempty"`
+	EnvironmentID         string                             `json:"environmentId,omitempty"`
 	Error                 McpToolCallError                   `json:"error,omitempty"`
 	McpAppResourceURI     string                             `json:"mcpAppResourceUri,omitempty"`
 	McpAppUI              McpAppUi                           `json:"mcpAppUi,omitempty"`
@@ -4748,6 +5336,7 @@ type ThreadItem struct {
 	FileID                string                             `json:"fileId,omitempty"`
 	Failure               ImageGenerationFailure             `json:"failure,omitempty"`
 	GenerationID          string                             `json:"generationId,omitempty"`
+	ImageMetadata         map[string]any                     `json:"imageMetadata,omitempty"`
 	InputImages           []ImageGenerationInputImage        `json:"inputImages,omitempty"`
 	RevisedPrompt         string                             `json:"revisedPrompt,omitempty"`
 	SavedPath             AbsolutePathBuf                    `json:"savedPath,omitempty"`
@@ -4810,6 +5399,7 @@ func (u ThreadItem) MarshalJSON() ([]byte, error) {
 			ID             string                   `json:"id"`
 			Delivery       AgentMessageDelivery     `json:"delivery,omitempty"`
 			MemoryCitation MemoryCitation           `json:"memoryCitation,omitempty"`
+			Moderation     AgentMessageModeration   `json:"moderation,omitempty"`
 			Phase          MessagePhase             `json:"phase,omitempty"`
 			Questions      []AsyncUserInputQuestion `json:"questions,omitempty"`
 			Text           string                   `json:"text"`
@@ -4818,6 +5408,7 @@ func (u ThreadItem) MarshalJSON() ([]byte, error) {
 			ID:             u.ID,
 			Delivery:       u.Delivery,
 			MemoryCitation: u.MemoryCitation,
+			Moderation:     u.Moderation,
 			Phase:          u.Phase,
 			Questions:      u.Questions,
 			Text:           u.Text,
@@ -4909,6 +5500,7 @@ func (u ThreadItem) MarshalJSON() ([]byte, error) {
 			Status            json.RawMessage       `json:"status"`
 			AppContext        McpToolCallAppContext `json:"appContext,omitempty"`
 			Arguments         json.RawMessage       `json:"arguments"`
+			EnvironmentID     string                `json:"environmentId,omitempty"`
 			Error             McpToolCallError      `json:"error,omitempty"`
 			McpAppResourceURI string                `json:"mcpAppResourceUri,omitempty"`
 			McpAppUI          McpAppUi              `json:"mcpAppUi,omitempty"`
@@ -4924,6 +5516,7 @@ func (u ThreadItem) MarshalJSON() ([]byte, error) {
 			Status:            u.Status,
 			AppContext:        u.AppContext,
 			Arguments:         u.Arguments,
+			EnvironmentID:     u.EnvironmentID,
 			Error:             u.Error,
 			McpAppResourceURI: u.McpAppResourceURI,
 			McpAppUI:          u.McpAppUI,
@@ -5039,6 +5632,7 @@ func (u ThreadItem) MarshalJSON() ([]byte, error) {
 			FileID                string                      `json:"fileId,omitempty"`
 			Failure               ImageGenerationFailure      `json:"failure,omitempty"`
 			GenerationID          string                      `json:"generationId,omitempty"`
+			ImageMetadata         map[string]any              `json:"imageMetadata,omitempty"`
 			InputImages           []ImageGenerationInputImage `json:"inputImages,omitempty"`
 			RevisedPrompt         string                      `json:"revisedPrompt,omitempty"`
 			SavedPath             AbsolutePathBuf             `json:"savedPath,omitempty"`
@@ -5051,6 +5645,7 @@ func (u ThreadItem) MarshalJSON() ([]byte, error) {
 			FileID:                u.FileID,
 			Failure:               u.Failure,
 			GenerationID:          u.GenerationID,
+			ImageMetadata:         u.ImageMetadata,
 			InputImages:           u.InputImages,
 			RevisedPrompt:         u.RevisedPrompt,
 			SavedPath:             u.SavedPath,
@@ -5095,6 +5690,10 @@ type ThreadItemEntry struct {
 	Item          ThreadItem `json:"item"`
 	StartedAtMs   int64      `json:"startedAtMs,omitempty"`
 	TurnID        string     `json:"turnId"`
+}
+
+// ThreadItemOutputDeferral mirrors the upstream `ThreadItemOutputDeferral` definition.
+type ThreadItemOutputDeferral struct {
 }
 
 // ThreadItemsListAnchor mirrors the upstream `ThreadItemsListAnchor` definition.
@@ -5206,11 +5805,12 @@ func (u *ThreadItemsListCursor) UnmarshalJSON(data []byte) error {
 
 // ThreadItemsListParams mirrors the upstream `ThreadItemsListParams` definition.
 type ThreadItemsListParams struct {
-	Cursor        *ThreadItemsListCursor `json:"cursor,omitempty"`
-	Limit         int64                  `json:"limit,omitempty"`
-	SortDirection *SortDirection         `json:"sortDirection,omitempty"`
-	ThreadID      string                 `json:"threadId"`
-	TurnID        string                 `json:"turnId,omitempty"`
+	Cursor        *ThreadItemsListCursor    `json:"cursor,omitempty"`
+	DeferOutput   *ThreadItemOutputDeferral `json:"deferOutput,omitempty"`
+	Limit         int64                     `json:"limit,omitempty"`
+	SortDirection *SortDirection            `json:"sortDirection,omitempty"`
+	ThreadID      string                    `json:"threadId"`
+	TurnID        string                    `json:"turnId,omitempty"`
 }
 
 // ThreadItemsListResponse mirrors the upstream `ThreadItemsListResponse` definition.
@@ -5291,19 +5891,21 @@ func (u *ThreadListCwdFilter) UnmarshalJSON(data []byte) error {
 
 // ThreadListParams mirrors the upstream `ThreadListParams` definition.
 type ThreadListParams struct {
-	Archived          bool                 `json:"archived,omitempty"`
-	Cursor            string               `json:"cursor,omitempty"`
-	CWD               *ThreadListCwdFilter `json:"cwd,omitempty"`
-	ExcludedThreadIDs []string             `json:"excludedThreadIds,omitempty"`
-	Limit             int64                `json:"limit,omitempty"`
-	ModelProviders    []string             `json:"modelProviders,omitempty"`
-	Originators       []string             `json:"originators,omitempty"`
-	SearchTerm        string               `json:"searchTerm,omitempty"`
-	SectionID         string               `json:"sectionId,omitempty"`
-	SortDirection     *SortDirection       `json:"sortDirection,omitempty"`
-	SortKey           *ThreadSortKey       `json:"sortKey,omitempty"`
-	SourceKinds       []ThreadSourceKind   `json:"sourceKinds,omitempty"`
-	UseStateDbOnly    bool                 `json:"useStateDbOnly,omitempty"`
+	Archived           bool                 `json:"archived,omitempty"`
+	CurrentAccountOnly bool                 `json:"currentAccountOnly,omitempty"`
+	Cursor             string               `json:"cursor,omitempty"`
+	CWD                *ThreadListCwdFilter `json:"cwd,omitempty"`
+	ExcludedThreadIDs  []string             `json:"excludedThreadIds,omitempty"`
+	IncludedThreadIDs  []string             `json:"includedThreadIds,omitempty"`
+	Limit              int64                `json:"limit,omitempty"`
+	ModelProviders     []string             `json:"modelProviders,omitempty"`
+	Originators        []string             `json:"originators,omitempty"`
+	SearchTerm         string               `json:"searchTerm,omitempty"`
+	SectionID          string               `json:"sectionId,omitempty"`
+	SortDirection      *SortDirection       `json:"sortDirection,omitempty"`
+	SortKey            *ThreadSortKey       `json:"sortKey,omitempty"`
+	SourceKinds        []ThreadSourceKind   `json:"sourceKinds,omitempty"`
+	UseStateDbOnly     bool                 `json:"useStateDbOnly,omitempty"`
 }
 
 // ThreadLoadedListParams mirrors the upstream `ThreadLoadedListParams` definition.
@@ -5381,6 +5983,12 @@ type ThreadSection struct {
 type ThreadSectionAppearance struct {
 	Color string `json:"color,omitempty"`
 	Icon  string `json:"icon,omitempty"`
+}
+
+// ThreadSectionChangedNotification mirrors the upstream `ThreadSectionChangedNotification` definition.
+type ThreadSectionChangedNotification struct {
+	SectionID string `json:"sectionId"`
+	ThreadID  string `json:"threadId"`
 }
 
 // ThreadSectionCreateParams mirrors the upstream `ThreadSectionCreateParams` definition.
@@ -5537,9 +6145,23 @@ type ThreadTurnsListParams struct {
 
 // ThreadTurnsListResponse mirrors the upstream `ThreadTurnsListResponse` definition.
 type ThreadTurnsListResponse struct {
-	BackwardsCursor string `json:"backwardsCursor,omitempty"`
-	Data            []Turn `json:"data"`
-	NextCursor      string `json:"nextCursor,omitempty"`
+	BackwardsCursor string                `json:"backwardsCursor,omitempty"`
+	Data            []ThreadTurnsListTurn `json:"data"`
+	NextCursor      string                `json:"nextCursor,omitempty"`
+}
+
+// ThreadTurnsListTurn mirrors the upstream `ThreadTurnsListTurn` definition.
+type ThreadTurnsListTurn struct {
+	ClientTurnID string        `json:"clientTurnId,omitempty"`
+	CompletedAt  int64         `json:"completedAt,omitempty"`
+	DurationMs   int64         `json:"durationMs,omitempty"`
+	Error        *TurnError    `json:"error,omitempty"`
+	ID           string        `json:"id"`
+	Items        []ThreadItem  `json:"items"`
+	ItemsView    TurnItemsView `json:"itemsView,omitempty"`
+	RootTurnID   string        `json:"rootTurnId,omitempty"`
+	StartedAt    int64         `json:"startedAt,omitempty"`
+	Status       TurnStatus    `json:"status"`
 }
 
 // ThreadUnarchiveParams mirrors the upstream `ThreadUnarchiveParams` definition.
@@ -5613,17 +6235,26 @@ type ToolsV2 struct {
 	WebSearch *WebSearchToolConfig `json:"web_search,omitempty"`
 }
 
+// TrustedContacts mirrors the upstream `TrustedContacts` enum.
+type TrustedContacts string
+
+const (
+	TrustedContactsCheck TrustedContacts = "check"
+	TrustedContactsSkip  TrustedContacts = "skip"
+)
+
 // Turn mirrors the upstream `Turn` definition.
 type Turn struct {
-	CompletedAt int64         `json:"completedAt,omitempty"`
-	DurationMs  int64         `json:"durationMs,omitempty"`
-	Error       *TurnError    `json:"error,omitempty"`
-	ID          string        `json:"id"`
-	Items       []ThreadItem  `json:"items"`
-	ItemsView   TurnItemsView `json:"itemsView,omitempty"`
-	RootTurnID  string        `json:"rootTurnId,omitempty"`
-	StartedAt   int64         `json:"startedAt,omitempty"`
-	Status      TurnStatus    `json:"status"`
+	ClientTurnID string        `json:"clientTurnId,omitempty"`
+	CompletedAt  int64         `json:"completedAt,omitempty"`
+	DurationMs   int64         `json:"durationMs,omitempty"`
+	Error        *TurnError    `json:"error,omitempty"`
+	ID           string        `json:"id"`
+	Items        []ThreadItem  `json:"items"`
+	ItemsView    TurnItemsView `json:"itemsView,omitempty"`
+	RootTurnID   string        `json:"rootTurnId,omitempty"`
+	StartedAt    int64         `json:"startedAt,omitempty"`
+	Status       TurnStatus    `json:"status"`
 }
 
 // TurnCompletedNotification mirrors the upstream `TurnCompletedNotification` definition.
@@ -5782,11 +6413,13 @@ func (u UserInput) MarshalJSON() ([]byte, error) {
 		})
 	case UserInputTypeAudio:
 		return json.Marshal(struct {
-			Type string `json:"type"`
-			URL  string `json:"url"`
+			Type   string `json:"type"`
+			URL    string `json:"url,omitempty"`
+			FileID string `json:"fileId,omitempty"`
 		}{
-			Type: u.Type,
-			URL:  u.URL,
+			Type:   u.Type,
+			URL:    u.URL,
+			FileID: u.FileID,
 		})
 	case UserInputTypeLocalAudio:
 		return json.Marshal(struct {

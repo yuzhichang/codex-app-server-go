@@ -19,6 +19,7 @@ func TestDecodeExtraNotifications(t *testing.T) {
 	}{
 		// NP1
 		{protocol.MethodThreadDeleted, `{"threadId":"t1"}`, ThreadDeletedEvent{}},
+		{protocol.MethodThreadSectionChanged, `{"threadId":"t1","sectionId":null}`, ThreadSectionChangedEvent{}},
 		{protocol.MethodThreadNameUpdated, `{"threadId":"t1","threadName":"n"}`, ThreadNameUpdatedEvent{}},
 		{protocol.MethodThreadCompacted, `{"threadId":"t1","turnId":"u1"}`, ThreadCompactedEvent{}},
 		{protocol.MethodThreadSettingsUpdated, `{"threadId":"t1","threadSettings":{}}`, ThreadSettingsUpdatedEvent{}},
@@ -62,8 +63,8 @@ func TestDecodeExtraNotifications(t *testing.T) {
 		{protocol.MethodThreadRealtimeTranscriptDone, `{"threadId":"t1","role":"user","text":"hi"}`, ThreadRealtimeTranscriptDoneEvent{}},
 	}
 
-	if len(cases) != 38 {
-		t.Fatalf("expected 38 notification cases, got %d", len(cases))
+	if len(cases) != 39 {
+		t.Fatalf("expected 39 notification cases, got %d", len(cases))
 	}
 
 	for _, tc := range cases {
@@ -81,6 +82,34 @@ func TestDecodeExtraNotifications(t *testing.T) {
 				t.Fatalf("method %q fell through to RawNotificationEvent", tc.method)
 			}
 		})
+	}
+}
+
+func TestThreadSectionMoveAndRemoval(t *testing.T) {
+	for _, section := range []string{"work", ""} {
+		raw, err := json.Marshal(ThreadSectionMoveParams{ThreadID: "t", SectionID: section})
+		if err != nil {
+			t.Fatal(err)
+		}
+		var fields map[string]json.RawMessage
+		if err := json.Unmarshal(raw, &fields); err != nil || fields["sectionId"] == nil {
+			t.Fatalf("missing sectionId: %s", raw)
+		}
+		change := decodeEvent(protocol.MethodThreadSectionChanged, raw, 0).Value.(ThreadSectionChangedEvent)
+		if change.ThreadID != "t" || (change.SectionID == nil) != (section == "") || change.SectionID != nil && *change.SectionID != section {
+			t.Fatalf("section move %s decoded as %+v", raw, change)
+		}
+	}
+}
+
+func TestUpdatedNotificationFields(t *testing.T) {
+	item := decodeEvent(protocol.MethodItemCompleted, json.RawMessage(`{"completedAtMs":42,"contentTokenCount":0,"item":{"type":"agentMessage","id":"i","text":"done"}}`), 0).Value.(ItemCompletedEvent)
+	if item.CompletedAtMS != 42 || item.ContentTokenCount == nil || *item.ContentTokenCount != 0 {
+		t.Fatalf("lost item metadata: %+v", item)
+	}
+	status := decodeEvent(protocol.MethodMcpServerStatusUpdated, json.RawMessage(`{"environmentId":"env","durationMs":0,"name":"demo","status":"ready"}`), 0).Value.(McpServerStatusUpdatedEvent)
+	if status.EnvironmentID != "env" || status.DurationMS == nil || *status.DurationMS != 0 {
+		t.Fatalf("lost MCP metadata: %+v", status)
 	}
 }
 

@@ -325,14 +325,14 @@ func (s *sessionSupervisor) backfill(ctx context.Context, threadID string) {
 	})
 }
 
-// turnsFromSchema converts the generated Turn type used by the paginated listing RPCs into
+// turnsFromSchema converts the generated ThreadTurnsListTurn type used by the paginated listing RPCs into
 // the runtime Turn the rest of the SDK exposes.
 //
 // The two are not interchangeable: protocol.Turn parses timestamps flexibly and keeps the raw
 // payload, which the generated struct does not. Conversion goes through JSON rather than
 // field-by-field so the two cannot silently drift apart -- a new field lands correctly on
 // both sides or fails loudly here.
-func turnsFromSchema(in []schematypes.Turn) ([]Turn, error) {
+func turnsFromSchema(in []schematypes.ThreadTurnsListTurn) ([]Turn, error) {
 	if len(in) == 0 {
 		return nil, nil
 	}
@@ -378,7 +378,8 @@ func (s *sessionSupervisor) recoverResume(ctx context.Context, threadID string) 
 	return s.client.rawTransport.Call(ctx, protocol.MethodThreadResume, ThreadResumeParams{ThreadID: threadID}, &resp)
 }
 
-func (s *sessionSupervisor) currentAttempt() int {	s.mu.Lock()
+func (s *sessionSupervisor) currentAttempt() int {
+	s.mu.Lock()
 	defer s.mu.Unlock()
 	return s.attempt
 }

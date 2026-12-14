@@ -13,14 +13,14 @@ import (
 // gen/method-surface.json.
 
 var (
-	gcConstDecl  = regexp.MustCompile(`(?m)^\s*(Method\w+)\s*=\s*"([^"]+)"`)
-	gcTypeDecl   = regexp.MustCompile(`(?m)^type (\w+)\b`)
-	gcTypeAlias  = regexp.MustCompile(`(?m)^\t(\w+)\s*=`)
-	gcClientSig  = regexp.MustCompile(`(?s)func \(c \*Client\) (\w+)\(([^)]*)\)\s*([^{]*)\{`)
-	gcAnyClient  = regexp.MustCompile(`func \(c \*Client\) (\w+)\(`)
-	gcConstInFn  = regexp.MustCompile(`protocol\.(Method\w+)`)
-	gcDecoderCs  = regexp.MustCompile(`(?m)case protocol\.(Method\w+):\s*\n\s*(?:return|target =)\s*&(\w+)\{\}`)
-	gcAliasDecl  = regexp.MustCompile(`(?m)^\t(\w+)\s*=\s*(?:schematypes|protocol)\.(\w+)`)
+	gcConstDecl   = regexp.MustCompile(`(?m)^\s*(Method\w+)\s*=\s*"([^"]+)"`)
+	gcTypeDecl    = regexp.MustCompile(`(?m)^type (\w+)\b`)
+	gcTypeAlias   = regexp.MustCompile(`(?m)^\t(\w+)\s*=`)
+	gcClientSig   = regexp.MustCompile(`(?s)func \(c \*Client\) (\w+)\(([^)]*)\)\s*([^{]*)\{`)
+	gcAnyClient   = regexp.MustCompile(`func \(c \*Client\) (\w+)\(`)
+	gcConstInFn   = regexp.MustCompile(`protocol\.(Method\w+)`)
+	gcDecoderCs   = regexp.MustCompile(`(?m)case protocol\.(Method\w+):\s*\n\s*(?:return|target =)\s*&(\w+)\{\}`)
+	gcAliasDecl   = regexp.MustCompile(`(?m)^\t(\w+)\s*=\s*(?:schematypes|protocol)\.(\w+)`)
 	gcMethodConst = regexp.MustCompile(`Method\w+`)
 )
 
@@ -102,17 +102,33 @@ func gcRenderMethod(name, constant, params, resp string, method string) string {
 	if params != "" {
 		req = "req"
 	}
+	// Gateway OAuth gained optional request parameters. Keep calls without parameters valid.
+	gateway := method == "account/gatewayOAuth/read" || method == "account/gatewayOAuth/login"
+	if gateway {
+		argpart = ", options ..." + params
+	}
 	var body []string
 	if resp != "" {
-		body = []string{
-			fmt.Sprintf("func (c *Client) %s(ctx context.Context%s) (%s, error) {", name, argpart, resp),
+		body = append(body, fmt.Sprintf("func (c *Client) %s(ctx context.Context%s) (%s, error) {", name, argpart, resp))
+		if gateway {
+			body = append(body,
+				fmt.Sprintf("\tvar req %s", params),
+				"\tif len(options) > 1 {",
+				fmt.Sprintf("\t\treturn %s{}, errors.New(%q)", resp, method+" accepts at most one parameter object"),
+				"\t}",
+				"\tif len(options) == 1 {",
+				"\t\treq = options[0]",
+				"\t}",
+			)
+		}
+		body = append(body,
 			fmt.Sprintf("\tvar resp %s", resp),
 			fmt.Sprintf("\tif err := c.transport.Call(ctx, protocol.%s, %s, &resp); err != nil {", constant, req),
 			fmt.Sprintf("\t\treturn %s{}, err", resp),
 			"\t}",
 			"\treturn resp, nil",
 			"}",
-		}
+		)
 	} else {
 		body = []string{
 			fmt.Sprintf("func (c *Client) %s(ctx context.Context%s) error {", name, argpart),
@@ -273,7 +289,7 @@ func gcWriteMethods(aliases map[string]bool, methodsSrc []string) {
 	}
 	var imports []string
 	if len(methodsSrc) > 0 {
-		imports = append(imports, "\t\"context\"", "", "\t\"github.com/yuzhichang/codex-app-server-go/internal/protocol\"")
+		imports = append(imports, "\t\"context\"", "\t\"errors\"", "", "\t\"github.com/yuzhichang/codex-app-server-go/internal/protocol\"")
 	}
 	if len(aliases) > 0 {
 		imports = append(imports, gcSchemaImport)

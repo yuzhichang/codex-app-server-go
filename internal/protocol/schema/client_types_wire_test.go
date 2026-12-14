@@ -66,7 +66,7 @@ func TestInitializeRequestCapabilitiesAreOptional(t *testing.T) {
 // implementing no experimental surface (R2) would invite notifications we do not handle.
 func TestCapabilitiesDefaultsAreAllFalse(t *testing.T) {
 	var c InitializeCapabilities
-	if c.ExperimentalAPI || c.RequestAttestation || c.ExplicitGatewayOauth || c.McpServerOpenaiFormElicitation {
+	if c.RequiredHumanApproval || c.ExperimentalAPI || c.RequestAttestation || c.ExplicitGatewayOauth || c.McpServerOpenaiFormElicitation {
 		t.Errorf("zero-value capabilities must be all-false, got %+v", c)
 	}
 	if c.OptOutNotificationMethods != nil || c.Extensions != nil {

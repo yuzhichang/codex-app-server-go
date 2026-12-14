@@ -140,6 +140,9 @@ func goType(spec any, defs map[string]any, optional bool) string {
 		return "json.RawMessage"
 	}
 	if _, ok := o.Get("enum"); ok {
+		if kind, _ := getStr(o, "type"); kind == "integer" {
+			return "int64"
+		}
 		if en := enumTypeName(o); en != "" {
 			return goName(en)
 		}
@@ -345,6 +348,10 @@ func stringArmUnion(spec *oObj) []any {
 	for _, token := range groupOrder {
 		arms := groups[token]
 		if len(arms) < 2 {
+			continue
+		}
+		// Distinct string enum arms (e.g. OtelExporter) share one Go string field.
+		if token == "string" && len(groups) > 1 {
 			continue
 		}
 		if token != "object" {

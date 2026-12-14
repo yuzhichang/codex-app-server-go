@@ -12,6 +12,41 @@ import (
 )
 
 type (
+	CommandAction                    = schematypes.CommandAction
+	DynamicToolCallOutputContentItem = schematypes.DynamicToolCallOutputContentItem
+	ThreadStartSource                = schematypes.ThreadStartSource
+	Personality                      = schematypes.Personality
+	FunctionCallOutputBody           = schematypes.FunctionCallOutputBody
+	FunctionCallOutputContentItem    = schematypes.FunctionCallOutputContentItem
+
+	ThreadTurnsListTurn        = schematypes.ThreadTurnsListTurn
+	ThreadItemOutputDeferral   = schematypes.ThreadItemOutputDeferral
+	ProviderSettings           = schematypes.ProviderSettings
+	ProviderSettingsPatch      = schematypes.ProviderSettingsPatch
+	ModelProviderSummary       = schematypes.ModelProviderSummary
+	GatewayOAuthLoginParams    = schematypes.GatewayOAuthLoginParams
+	GatewayOAuthReadParams     = schematypes.GatewayOAuthReadParams
+	GatewayOAuthPrompt         = schematypes.GatewayOAuthPrompt
+	GatewayOAuthTarget         = schematypes.GatewayOAuthTarget
+	GatewayOAuthStatus         = schematypes.GatewayOAuthStatus
+	ModelListParams            = schematypes.ModelListParams
+	ModelListResponse          = schematypes.ModelListResponse
+	GetAccountRateLimitsParams = schematypes.GetAccountRateLimitsParams
+	AccountUpdateReason        = schematypes.AccountUpdateReason
+	AccountSecuritySetupNotice = schematypes.AccountSecuritySetupNotice
+	AccountSecuritySetupAction = schematypes.AccountSecuritySetupAction
+	LoginAccountParams         = schematypes.LoginAccountParams
+	LoginAccountResponse       = schematypes.LoginAccountResponse
+	LoginAppBrand              = schematypes.LoginAppBrand
+	ModelAccessPrograms        = schematypes.ModelAccessPrograms
+	DaybreakAvailability       = schematypes.DaybreakAvailability
+	AgentMessageModeration     = schematypes.AgentMessageModeration
+	AgentMessageDisplay        = schematypes.AgentMessageDisplay
+	TurnToolOutput             = schematypes.TurnToolOutput
+	ModelInfo                  = schematypes.Model
+	BedrockProviderId          = schematypes.BedrockProviderId
+	GatewayAuth                = schematypes.GatewayAuth
+
 	ClientInfo                 = schematypes.ClientInfo
 	InitializeCapabilities     = schematypes.InitializeCapabilities
 	InitializeParams           = schematypes.InitializeParams
@@ -182,6 +217,52 @@ type (
 )
 
 const (
+	GatewayOAuthStatusNotReady                     = schematypes.GatewayOAuthStatusNotReady
+	GatewayOAuthStatusStarted                      = schematypes.GatewayOAuthStatusStarted
+	GatewayOAuthStatusSucceeded                    = schematypes.GatewayOAuthStatusSucceeded
+	GatewayOAuthStatusFailed                       = schematypes.GatewayOAuthStatusFailed
+	ProviderSettingsTypeOpenai                     = schematypes.ProviderSettingsTypeOpenai
+	ProviderSettingsTypeCustomGateway              = schematypes.ProviderSettingsTypeCustomGateway
+	ProviderSettingsTypeBedrock                    = schematypes.ProviderSettingsTypeBedrock
+	ProviderSettingsTypeGcp                        = schematypes.ProviderSettingsTypeGcp
+	AgentMessageDisplayModeShow                    = schematypes.AgentMessageDisplayModeShow
+	AgentMessageDisplayModeHide                    = schematypes.AgentMessageDisplayModeHide
+	AgentMessageDisplayModeBlock                   = schematypes.AgentMessageDisplayModeBlock
+	DaybreakAvailabilityAvailable                  = schematypes.DaybreakAvailabilityAvailable
+	DaybreakAvailabilityEnrollmentRequired         = schematypes.DaybreakAvailabilityEnrollmentRequired
+	DaybreakAvailabilityUnavailableForModel        = schematypes.DaybreakAvailabilityUnavailableForModel
+	DaybreakAvailabilityDefault                    = schematypes.DaybreakAvailabilityDefault
+	CommandActionTypeRead                          = schematypes.CommandActionTypeRead
+	CommandActionTypeListFiles                     = schematypes.CommandActionTypeListFiles
+	CommandActionTypeSearch                        = schematypes.CommandActionTypeSearch
+	CommandActionTypeUnknown                       = schematypes.CommandActionTypeUnknown
+	LoginAccountParamsTypeAPIKey                   = schematypes.LoginAccountParamsTypeAPIKey
+	LoginAccountParamsTypeChatgpt                  = schematypes.LoginAccountParamsTypeChatgpt
+	LoginAccountParamsTypeChatgptDeviceCode        = schematypes.LoginAccountParamsTypeChatgptDeviceCode
+	LoginAccountParamsTypeChatgptAuthTokens        = schematypes.LoginAccountParamsTypeChatgptAuthTokens
+	McpServerElicitationModeURL                    = protocol.McpServerElicitationModeURL
+	McpServerElicitationModeOpenAIFormV2           = protocol.McpServerElicitationModeOpenAIFormV2
+	ThreadStartSourceStartup                       = schematypes.ThreadStartSourceStartup
+	ThreadStartSourceClear                         = schematypes.ThreadStartSourceClear
+	DynamicToolCallOutputContentItemTypeInputText  = schematypes.DynamicToolCallOutputContentItemTypeInputText
+	DynamicToolCallOutputContentItemTypeInputImage = schematypes.DynamicToolCallOutputContentItemTypeInputImage
+	DynamicToolCallOutputContentItemTypeInputAudio = schematypes.DynamicToolCallOutputContentItemTypeInputAudio
+
+	GatewayAuthModeNone                 = schematypes.GatewayAuthModeNone
+	GatewayAuthModeEnvironmentVariable  = schematypes.GatewayAuthModeEnvironmentVariable
+	GatewayAuthModeExternallyConfigured = schematypes.GatewayAuthModeExternallyConfigured
+
+	ProviderSettingsPatchTypeCustomGateway        = schematypes.ProviderSettingsPatchTypeCustomGateway
+	ProviderSettingsPatchTypeBedrock              = schematypes.ProviderSettingsPatchTypeBedrock
+	ProviderSettingsPatchTypeGcp                  = schematypes.ProviderSettingsPatchTypeGcp
+	GatewayOAuthTargetKindConfigServer            = schematypes.GatewayOAuthTargetKindConfigServer
+	AccountUpdateReasonWorkspaceRoutingReady      = schematypes.AccountUpdateReasonWorkspaceRoutingReady
+	AccountUpdateReasonUnknown                    = schematypes.AccountUpdateReasonUnknown
+	LoginAccountParamsTypeAmazonBedrock           = schematypes.LoginAccountParamsTypeAmazonBedrock
+	LoginAccountParamsTypeAmazonBedrockAccessKeys = schematypes.LoginAccountParamsTypeAmazonBedrockAccessKeys
+	BedrockProviderAmazonBedrock                  = schematypes.BedrockProviderIdAmazonBedrock
+	BedrockProviderAmazonBedrockRuntime           = schematypes.BedrockProviderIdAmazonBedrockRuntime
+
 	ThreadStatusNotLoaded   = protocol.ThreadStatusNotLoaded
 	ThreadStatusIdle        = protocol.ThreadStatusIdle
 	ThreadStatusSystemError = protocol.ThreadStatusSystemError
@@ -438,6 +519,11 @@ func IsHttpConnectionFailed(err error) bool {
 // Provider-failure classification carried on a turn failure (`error.codexErrorInfo`). See the
 // CodexErrorKind docs for the union shape and the kinds whose HTTP status is populated.
 const (
+	CodexErrorAPIKeySpendLimitExceeded       = protocol.CodexErrorAPIKeySpendLimitExceeded
+	CodexErrorProjectSpendLimitExceeded      = protocol.CodexErrorProjectSpendLimitExceeded
+	CodexErrorOrganizationSpendLimitExceeded = protocol.CodexErrorOrganizationSpendLimitExceeded
+	CodexErrorBioPolicy                      = protocol.CodexErrorBioPolicy
+	CodexErrorInferenceHookDenied            = protocol.CodexErrorInferenceHookDenied
 	CodexErrorUnknown                        = protocol.CodexErrorUnknown
 	CodexErrorOther                          = protocol.CodexErrorOther
 	CodexErrorInternalServer                 = protocol.CodexErrorInternalServer

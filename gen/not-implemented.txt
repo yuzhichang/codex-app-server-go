@@ -4,4 +4,3 @@ client_request       getAuthStatus
 client_request       getConversationSummary
 client_request       gitDiffToRemote
 server_notification  rawResponse/completed
-server_request       attestation/generate

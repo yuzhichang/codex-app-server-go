@@ -16,6 +16,8 @@ import (
 )
 
 type (
+	AttestationGenerateParams           = protocol.AttestationGenerateParams
+	AttestationGenerateResponse         = protocol.AttestationGenerateResponse
 	CommandExecutionApprovalDecision    = protocol.CommandExecutionApprovalDecision
 	CommandExecutionApprovalRequest     = protocol.CommandExecutionApprovalRequest
 	CommandExecutionApprovalResult      = protocol.CommandExecutionApprovalResponse
@@ -89,7 +91,7 @@ func (a *approvalHandlerAdapter) HandleServerRequest(ctx context.Context, req Se
 		if err != nil {
 			return ServerResponse{}, err
 		}
-		return serverResponseFrom(result)
+		return commandApprovalResponse(v, result)
 	case FileChangeApprovalRequest:
 		result, err := a.handler.HandleFileChangeApproval(ctx, v)
 		if err != nil {
@@ -111,6 +113,17 @@ func (a *approvalHandlerAdapter) HandleServerRequest(ctx context.Context, req Se
 	default:
 		return ServerResponse{}, protocol.ErrUnsupportedServerRequest
 	}
+}
+
+func commandApprovalResponse(req CommandExecutionApprovalRequest, result CommandExecutionApprovalResult) (ServerResponse, error) {
+	if req.Kind == "humanCommand" {
+		switch result.Decision {
+		case CommandExecutionApprovalDecisionAccept, CommandExecutionApprovalDecisionDecline, CommandExecutionApprovalDecisionCancel:
+		default:
+			result.Decision = CommandExecutionApprovalDecisionDecline
+		}
+	}
+	return serverResponseFrom(result)
 }
 
 func serverResponseFrom(v any) (ServerResponse, error) {
@@ -168,16 +181,44 @@ type DynamicToolHandler interface {
 
 // DynamicToolCallRequest is the payload for an "item/tool/call" server-initiated request.
 type DynamicToolCallRequest struct {
-	ToolName  string          `json:"toolName"`
-	ToolInput json.RawMessage `json:"input"`
-	ThreadID  string          `json:"threadId"`
-	TurnID    string          `json:"turnId"`
-	ItemID    string          `json:"itemId"`
+	ToolName              string          `json:"tool"`
+	ToolInput             json.RawMessage `json:"arguments"`
+	ThreadID              string          `json:"threadId"`
+	TurnID                string          `json:"turnId"`
+	ItemID                string          `json:"callId"`
+	Namespace             string          `json:"namespace,omitempty"`
+	SupportedResultFormat string          `json:"supportedResultFormat,omitempty"`
 }
 
-// DynamicToolCallResult is the response to a DynamicToolCallRequest.
+// DynamicToolCallResult carries one of content items, structured JSON or an error.
 type DynamicToolCallResult struct {
-	Content []json.RawMessage `json:"content"`
+	Content           []json.RawMessage `json:"contentItems,omitempty"`
+	StructuredContent json.RawMessage   `json:"structuredContent,omitempty"`
+	ErrorMessage      string            `json:"errorMessage,omitempty"`
+	Success           bool              `json:"success"`
+}
+
+// MarshalJSON preserves empty item lists and validates the reply union.
+func (r DynamicToolCallResult) MarshalJSON() ([]byte, error) {
+	if r.ErrorMessage != "" {
+		if r.Success || r.StructuredContent != nil || r.Content != nil {
+			return nil, errors.New("dynamic tool errors require success=false and no content")
+		}
+	} else if r.StructuredContent != nil {
+		if r.Content != nil {
+			return nil, errors.New("dynamic tool response has both structured content and content items")
+		}
+	} else {
+		if r.Content == nil {
+			r.Content = []json.RawMessage{}
+		}
+		return json.Marshal(struct {
+			Content []json.RawMessage `json:"contentItems"`
+			Success bool              `json:"success"`
+		}{r.Content, r.Success})
+	}
+	type wire DynamicToolCallResult
+	return json.Marshal(wire(r))
 }
 
 // Dispatcher routes incoming server requests to specialised handlers by method.
@@ -185,6 +226,9 @@ type DynamicToolCallResult struct {
 //
 // Dispatcher implements RequestHandler so it can be passed to WithRequestHandler.
 type Dispatcher struct {
+	// Attestation supplies a fresh token when RequestAttestation is enabled.
+	Attestation func(context.Context, AttestationGenerateParams) (AttestationGenerateResponse, error)
+
 	// Exec handles "item/commandExecution/requestApproval" requests.
 	// If nil, such requests are denied.
 	Exec ExecApprovalHandler
@@ -334,7 +378,7 @@ func (d *Dispatcher) HandleServerRequest(ctx context.Context, req ServerRequest)
 		if err != nil {
 			return ServerResponse{}, err
 		}
-		return serverResponseFrom(result)
+		return commandApprovalResponse(r, result)
 
 	case protocol.MethodItemFileChangeRequestApproval:
 		if d.File == nil {
@@ -392,6 +436,24 @@ func (d *Dispatcher) HandleServerRequest(ctx context.Context, req ServerRequest)
 			d.notifyUnhandled(req, "timedOut", "handler exceeded ApprovalTimeout")
 			return serverResponseFrom(protocol.DeclineElicitation())
 		}
+		if err != nil {
+			return ServerResponse{}, err
+		}
+		return serverResponseFrom(result)
+
+	case protocol.MethodAttestationGenerate:
+		if d.Attestation == nil {
+			if d.Fallback != nil {
+				return d.Fallback.HandleServerRequest(ctx, req)
+			}
+			d.notifyUnhandled(req, "methodNotFound", "no attestation handler configured")
+			return ServerResponse{}, &protocol.MethodNotFoundError{Method: req.Method}
+		}
+		params, err := protocol.DecodeServerRequest(req.Method, req.Params)
+		if err != nil {
+			return ServerResponse{}, err
+		}
+		result, err := d.Attestation(ctx, params.(AttestationGenerateParams))
 		if err != nil {
 			return ServerResponse{}, err
 		}

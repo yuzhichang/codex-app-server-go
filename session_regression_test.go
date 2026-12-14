@@ -63,7 +63,8 @@ func TestForkedThreadsAreTrackedForRecovery(t *testing.T) {
 // message comes back empty and FinalAgentText has nothing to return. The schema ThreadItem
 // used to keep only id/type, so the payload was dropped in this conversion.
 func TestBackfilledTurnsKeepItemBodies(t *testing.T) {
-	in := []schematypes.Turn{{
+	in := []schematypes.ThreadTurnsListTurn{{
+		ClientTurnID: "client-turn", RootTurnID: "root-turn",
 		ID:     "t1",
 		Status: schematypes.TurnStatusCompleted,
 		Items:  []schematypes.ThreadItem{{Type: "agentMessage", ID: "i1", Text: "hello"}},
@@ -72,7 +73,7 @@ func TestBackfilledTurnsKeepItemBodies(t *testing.T) {
 	if err != nil {
 		t.Fatalf("turnsFromSchema: %v", err)
 	}
-	if len(out) != 1 || len(out[0].Items) != 1 {
+	if len(out) != 1 || len(out[0].Items) != 1 || out[0].ClientTurnID != "client-turn" || out[0].RootTurnID != "root-turn" {
 		t.Fatalf("converted turns = %+v", out)
 	}
 	if !strings.Contains(string(out[0].Items[0].Payload), "hello") {

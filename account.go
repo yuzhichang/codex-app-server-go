@@ -11,6 +11,9 @@ import (
 type PlanType string
 
 const (
+	PlanTypeHCConsumption               PlanType = "hc_consumption"
+	PlanTypeLaw                         PlanType = "law"
+	PlanTypeFinserv                     PlanType = "finserv"
 	PlanTypeFree                        PlanType = "free"
 	PlanTypeGo                          PlanType = "go"
 	PlanTypePlus                        PlanType = "plus"
@@ -44,6 +47,7 @@ type AccountInfo struct {
 
 // AccountReadResult is the response to account/read.
 type AccountReadResult struct {
+	UserID             string       `json:"userId,omitempty"`
 	Account            *AccountInfo `json:"account,omitempty"`
 	RequiresOpenAIAuth bool         `json:"requiresOpenaiAuth"`
 }
@@ -51,21 +55,6 @@ type AccountReadResult struct {
 // accountReadParams is the optional account/read request payload.
 type accountReadParams struct {
 	RefreshToken bool `json:"refreshToken,omitempty"`
-}
-
-// loginAccountParams is the discriminated-union request for account/login/start.
-type loginAccountParams struct {
-	Type   string `json:"type"`
-	APIKey string `json:"apiKey,omitempty"`
-}
-
-// loginAccountResponse is the discriminated-union response for account/login/start.
-type loginAccountResponse struct {
-	Type            string `json:"type"`
-	LoginID         string `json:"loginId,omitempty"`
-	AuthURL         string `json:"authUrl,omitempty"`
-	VerificationURL string `json:"verificationUrl,omitempty"`
-	UserCode        string `json:"userCode,omitempty"`
 }
 
 // cancelLoginParams is the account/login/cancel request payload.
@@ -102,31 +91,39 @@ func (c *Client) AccountRead(ctx context.Context) (AccountReadResult, error) {
 	return result, nil
 }
 
+// LoginAccount starts a login using any account type supported by the server.
+func (c *Client) LoginAccount(ctx context.Context, req LoginAccountParams) (LoginAccountResponse, error) {
+	var resp LoginAccountResponse
+	if err := c.transport.Call(ctx, protocol.MethodAccountLoginStart, req, &resp); err != nil {
+		return LoginAccountResponse{}, err
+	}
+	return resp, nil
+}
+
 // LoginAPIKey authenticates the account with an OpenAI API key. This is a
 // synchronous login: it completes as soon as the RPC returns successfully.
 func (c *Client) LoginAPIKey(ctx context.Context, apiKey string) error {
-	params := loginAccountParams{Type: "apiKey", APIKey: apiKey}
-	var resp loginAccountResponse
-	return c.transport.Call(ctx, protocol.MethodAccountLoginStart, params, &resp)
+	_, err := c.LoginAccount(ctx, LoginAccountParams{Type: "apiKey", APIKey: apiKey})
+	return err
 }
 
 // LoginChatGPT begins a browser-based ChatGPT OAuth login. It returns a
 // LoginHandle whose AuthURL the caller should open in a browser; call
 // handle.Wait to block until the login completes.
 func (c *Client) LoginChatGPT(ctx context.Context) (*LoginHandle, error) {
-	return c.startInteractiveLogin(ctx, loginAccountParams{Type: "chatgpt"})
+	return c.startInteractiveLogin(ctx, LoginAccountParams{Type: "chatgpt"})
 }
 
 // LoginDeviceCode begins a device-code ChatGPT login. It returns a LoginHandle
 // whose VerificationURL and UserCode the caller should present to the user;
 // call handle.Wait to block until the login completes.
 func (c *Client) LoginDeviceCode(ctx context.Context) (*LoginHandle, error) {
-	return c.startInteractiveLogin(ctx, loginAccountParams{Type: "chatgptDeviceCode"})
+	return c.startInteractiveLogin(ctx, LoginAccountParams{Type: "chatgptDeviceCode"})
 }
 
-func (c *Client) startInteractiveLogin(ctx context.Context, params loginAccountParams) (*LoginHandle, error) {
-	var resp loginAccountResponse
-	if err := c.transport.Call(ctx, protocol.MethodAccountLoginStart, params, &resp); err != nil {
+func (c *Client) startInteractiveLogin(ctx context.Context, params LoginAccountParams) (*LoginHandle, error) {
+	resp, err := c.LoginAccount(ctx, params)
+	if err != nil {
 		return nil, err
 	}
 	if resp.LoginID == "" {

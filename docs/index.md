@@ -7,7 +7,7 @@ Version: `v0.2.0` | Protocol schema: `v2` | Go `1.25+`
 ## Installation
 
 ```bash
-go get github.com/zealbase/codex-app-server-go
+go get github.com/yuzhichang/codex-app-server-go
 ```
 
 ## Quickstart
@@ -23,7 +23,7 @@ import (
 	"os"
 	"os/exec"
 
-	codexgo "github.com/zealbase/codex-app-server-go"
+	codexgo "github.com/yuzhichang/codex-app-server-go"
 )
 
 func main() {

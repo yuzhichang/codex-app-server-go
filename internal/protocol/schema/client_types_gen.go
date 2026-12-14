@@ -153,8 +153,11 @@ type InitializeCapabilities struct {
 	// only invite notifications we deliberately do not handle.
 	ExperimentalAPI bool `json:"experimentalApi,omitempty"`
 
-	// RequestAttestation opts into `attestation/generate` server requests. Defaults to
-	// false, matching decision R4 (no attestation handler is provided).
+	// RequiredHumanApproval enables humanCommand prompts with ExperimentalAPI.
+	// These prompts require a one-time accept, decline or cancel decision.
+	RequiredHumanApproval bool `json:"requiredHumanApproval,omitempty"`
+
+	// RequestAttestation opts into attestation/generate server requests.
 	RequestAttestation bool `json:"requestAttestation,omitempty"`
 
 	// MCPServerOpenAIFormElicitation is the legacy opt-in for the `openai/form` MCP
@@ -187,6 +190,9 @@ type InitializeResponse struct {
 // --- Thread/Turn RPC requests ---
 
 type ThreadStartParams struct {
+	ServiceName           string             `json:"serviceName,omitempty"`
+	SessionStartSource    *ThreadStartSource `json:"sessionStartSource,omitempty"`
+	ThreadSource          *ThreadSource      `json:"threadSource,omitempty"`
 	Model                 string             `json:"model,omitempty"`
 	CWD                   string             `json:"cwd,omitempty"`
 	ApprovalPolicy        *AskForApproval    `json:"approvalPolicy,omitempty"`
@@ -389,7 +395,14 @@ func SandboxPolicyFromMode(m SandboxMode) *SandboxPolicy {
 }
 
 type TurnStartParams struct {
-	ThreadID string `json:"threadId"`
+	DisabledPluginIDs  []string        `json:"disabledPluginIds,omitempty"`
+	ParentTurnID       string          `json:"parentTurnId,omitempty"`
+	RootTurnID         string          `json:"rootTurnId,omitempty"`
+	ServiceTierForTurn string          `json:"serviceTierForTurn,omitempty"`
+	ToolOutput         *TurnToolOutput `json:"toolOutput,omitempty"`
+	TurnTrigger        string          `json:"turnTrigger,omitempty"`
+	Personality        *Personality    `json:"personality,omitempty"`
+	ThreadID           string          `json:"threadId"`
 	// Input is required upstream and is an array of tagged objects, not a bare string. Use
 	// TextInput for the common case, or build the elements directly.
 	Input               []UserInput `json:"input"`

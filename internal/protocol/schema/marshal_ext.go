@@ -7,40 +7,22 @@ import (
 	"encoding/json"
 )
 
-// MarshalJSON omits the Ephemeral field when false so the wire format stays
-// compact. The alias breaks the recursion that would otherwise occur when
-// calling json.Marshal on the same type.
+// MarshalJSON uses the request tags, including newly added optional fields.
 func (r ThreadStartParams) MarshalJSON() ([]byte, error) {
-	type alias struct {
-		Model                 string             `json:"model,omitempty"`
-		CWD                   string             `json:"cwd,omitempty"`
-		ApprovalPolicy        *AskForApproval    `json:"approvalPolicy,omitempty"`
-		ApprovalsReviewer     *ApprovalsReviewer `json:"approvalsReviewer,omitempty"`
-		RuntimeWorkspaceRoots []string           `json:"runtimeWorkspaceRoots,omitempty"`
-		Personality           string             `json:"personality,omitempty"`
-		DynamicTools          []string           `json:"dynamicTools,omitempty"`
-		Metadata              json.RawMessage    `json:"metadata,omitempty"`
-		ModelProvider         string             `json:"modelProvider,omitempty"`
-		Config                map[string]any     `json:"config,omitempty"`
-		BaseInstructions      string             `json:"baseInstructions,omitempty"`
-		DeveloperInstructions string             `json:"developerInstructions,omitempty"`
-		ServiceTier           string             `json:"serviceTier,omitempty"`
-		Sandbox               *SandboxMode       `json:"sandbox,omitempty"`
+	type wire ThreadStartParams
+	return json.Marshal(wire(r))
+}
+
+// MarshalJSON encodes an empty destination as the required null sectionId.
+// The server interprets null as a request to move the thread out of its section.
+func (p ThreadSectionMoveParams) MarshalJSON() ([]byte, error) {
+	type wire ThreadSectionMoveParams
+	var sectionID *string
+	if p.SectionID != "" {
+		sectionID = &p.SectionID
 	}
-	return json.Marshal(alias{
-		Model:                 r.Model,
-		CWD:                   r.CWD,
-		ApprovalPolicy:        r.ApprovalPolicy,
-		ApprovalsReviewer:     r.ApprovalsReviewer,
-		RuntimeWorkspaceRoots: r.RuntimeWorkspaceRoots,
-		Personality:           r.Personality,
-		DynamicTools:          r.DynamicTools,
-		Metadata:              r.Metadata,
-		ModelProvider:         r.ModelProvider,
-		Config:                r.Config,
-		BaseInstructions:      r.BaseInstructions,
-		DeveloperInstructions: r.DeveloperInstructions,
-		ServiceTier:           r.ServiceTier,
-		Sandbox:               r.Sandbox,
-	})
+	return json.Marshal(struct {
+		wire
+		SectionID *string `json:"sectionId"`
+	}{wire(p), sectionID})
 }

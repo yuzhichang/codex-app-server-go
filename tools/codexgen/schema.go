@@ -159,6 +159,7 @@ var (
 	reVariantBare  = regexp.MustCompile(`^([A-Z][A-Za-z0-9_]*)\s*,`)
 	reParams       = regexp.MustCompile(`\bparams\s*:\s*(.+)`)
 	reResponse     = regexp.MustCompile(`\bresponse\s*:\s*(.+)`)
+	reStableSchema = regexp.MustCompile(`\bstable_schema\s*:\s*(.+)`)
 	reAttrInline   = regexp.MustCompile(`#\[.*?\]`)
 	reWord         = regexp.MustCompile(`(\w+)`)
 )
@@ -257,10 +258,22 @@ func camel(name string) string {
 }
 
 func rustType(body, key string) *string {
+	// An explicit stable_schema names the type exported in the stable aggregate even
+	// when the runtime response is a generic page wrapper (e.g. ThreadTurnsListPage<ThreadTurnRows>).
+	// Prefer it for the stable method surface; otherwise fall back to the runtime type.
+	if key == "response" {
+		if t := rustTypeFromRegex(body, reStableSchema); t != nil {
+			return t
+		}
+	}
 	rx := reParams
 	if key == "response" {
 		rx = reResponse
 	}
+	return rustTypeFromRegex(body, rx)
+}
+
+func rustTypeFromRegex(body string, rx *regexp.Regexp) *string {
 	m := rx.FindStringSubmatch(body)
 	if m == nil {
 		return nil

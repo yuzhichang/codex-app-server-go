@@ -11,6 +11,7 @@ const (
 	MethodChatgptAuthTokensRefresh               = "account/chatgptAuthTokens/refresh"
 	MethodConfigRequirementsRead                 = "configRequirements/read"
 	MethodConsumeAccountRateLimitResetCredit     = "account/rateLimitResetCredit/consume"
+	MethodDismissOrganizationMessage             = "account/organizationMessages/dismiss"
 	MethodExternalAgentConfigDetect              = "externalAgentConfig/detect"
 	MethodExternalAgentConfigImport              = "externalAgentConfig/import"
 	MethodExternalAgentConfigImportHistoriesRead = "externalAgentConfig/import/readHistories"

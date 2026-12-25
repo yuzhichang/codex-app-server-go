@@ -1,14 +1,14 @@
 {
-  "codex_commit": "50c90d2e9294930c2a5ee77eb106498f1e2a096e",
+  "codex_commit": "cc8ab2ea5654c15673ca3095fee461c88429a0c3",
   "source": "codex-rs/app-server-protocol/src/protocol/common.rs",
   "counts": {
     "by_face": {
-      "client_request": 197,
+      "client_request": 200,
       "server_request": 10,
       "server_notification": 90,
       "client_notification": 1
     },
-    "experimental": 110
+    "experimental": 112
   },
   "methods": [
     {
@@ -883,6 +883,18 @@
       "experimental_reason": "thread/items/read",
       "params_type": "ThreadItemsReadParams",
       "response_type": "ThreadItemsReadResponse",
+      "in_export_stable": false,
+      "in_export_experimental": true,
+      "export_excluded": false
+    },
+    {
+      "method": "thread/images/read",
+      "face": "client_request",
+      "variant": "ThreadImageRead",
+      "experimental": true,
+      "experimental_reason": "thread/images/read",
+      "params_type": "ThreadImageReadParams",
+      "response_type": "ThreadImageReadResponse",
       "in_export_stable": false,
       "in_export_experimental": true,
       "export_excluded": false
@@ -1932,6 +1944,18 @@
       "export_excluded": false
     },
     {
+      "method": "accountSession/add",
+      "face": "client_request",
+      "variant": "AccountSessionsAdd",
+      "experimental": true,
+      "experimental_reason": "accountSession/add",
+      "params_type": "AccountSessionsAddParams",
+      "response_type": "AccountSessionsAddResponse",
+      "in_export_stable": false,
+      "in_export_experimental": true,
+      "export_excluded": false
+    },
+    {
       "method": "accountSession/list",
       "face": "client_request",
       "variant": "AccountSessionsList",
@@ -2047,6 +2071,18 @@
       "experimental_reason": null,
       "params_type": null,
       "response_type": "GetWorkspaceMessagesResponse",
+      "in_export_stable": true,
+      "in_export_experimental": true,
+      "export_excluded": false
+    },
+    {
+      "method": "account/organizationMessages/dismiss",
+      "face": "client_request",
+      "variant": "DismissOrganizationMessage",
+      "experimental": false,
+      "experimental_reason": null,
+      "params_type": "DismissOrganizationMessageParams",
+      "response_type": "DismissOrganizationMessageResponse",
       "in_export_stable": true,
       "in_export_experimental": true,
       "export_excluded": false

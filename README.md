@@ -13,7 +13,7 @@
 
 <!-- coverage:start -->
 
-Aligned to codex commit `50c90d2e9294930c2a5ee77eb106498f1e2a096e`; scope = **stable** only.
+Aligned to codex commit `cc8ab2ea5654c15673ca3095fee461c88429a0c3`; scope = **stable** only.
 
 Every number below is generated from `gen/method-surface.json` and `gen/implemented-methods.json`, and enforced by `make conformance-strict`.
 
@@ -25,7 +25,7 @@ Every number below is generated from `gen/method-surface.json` and `gen/implemen
 | Thread | 27 | 27 | `approveGuardianDeniedAction` · `archive` · `attachment/add` · `attachment/list` · `attachment/remove` · `attachmentOwner/list` · `compact/start` · `delete` · `fork` · `goal/clear` · `goal/get` · `goal/set` · `inject_items` · `items/list` · `list` · `loaded/list` · `metadata/update` · `name/set` · `read` · `resume` · `revert` · `section/move` · `shellCommand` · `start` · `turns/list` · `unarchive` · `unsubscribe` |
 | Thread sections | 4 | 4 | `threadSection/create` · `threadSection/delete` · `threadSection/list` · `threadSection/update` |
 | Turn | 3 | 3 | `interrupt` · `start` · `steer` |
-| Account / Login | 13 | 13 | `gatewayOAuth/cancel` · `gatewayOAuth/login` · `gatewayOAuth/read` · `login/cancel` · `login/start` · `logout` · `rateLimitResetCredit/consume` · `rateLimits/read` · `read` · `securitySetup/read` · `sendAddCreditsNudgeEmail` · `usage/read` · `workspaceMessages/read` |
+| Account / Login | 14 | 14 | `gatewayOAuth/cancel` · `gatewayOAuth/login` · `gatewayOAuth/read` · `login/cancel` · `login/start` · `logout` · `organizationMessages/dismiss` · `rateLimitResetCredit/consume` · `rateLimits/read` · `read` · `securitySetup/read` · `sendAddCreditsNudgeEmail` · `usage/read` · `workspaceMessages/read` |
 | Models | 5 | 5 | `model/list` · `modelProvider/capabilities/read` · `modelProvider/config/write` · `modelProvider/default/set` · `modelProvider/list` |
 | Review | 1 | 1 | `review/start` |
 | Config | 5 | 5 | `config/batchWrite` · `config/mcpServer/reload` · `config/read` · `config/value/write` · `configRequirements/read` |
@@ -49,7 +49,7 @@ Every number below is generated from `gen/method-surface.json` and `gen/implemen
 | Notifications (typed decoders) | 63 | 64 |
 | Server-initiated requests (handlers) | 10 | 10 |
 
-**Total: 184 of 184 in-scope methods implemented** (4 deliberately not implemented, struck through above and listed in `gen/not-implemented.txt`, with a reason for each in `gen/whitelist.json`).
+**Total: 185 of 185 in-scope methods implemented** (4 deliberately not implemented, struck through above and listed in `gen/not-implemented.txt`, with a reason for each in `gen/whitelist.json`).
 
 Methods upstream marks `#[experimental]` are out of scope by decision R2 and are listed in `gen/not-in-scope.txt`.
 <!-- coverage:end -->
@@ -328,7 +328,7 @@ Runnable programs under [`examples/`](examples). Each is `package main`, so
 
 ## Protocol reference
 
-This client targets the **Codex app-server v2** JSON-RPC schema from [Codex 0.177.4](https://github.com/openai/codex/releases/tag/rust-v0.177.4). The canonical schema is
+This client targets the **Codex app-server v2** JSON-RPC schema from [Codex 0.180.0](https://github.com/openai/codex/releases/tag/rust-v0.180.0). The canonical schema is
 produced by the Codex binary itself:
 
 ```bash

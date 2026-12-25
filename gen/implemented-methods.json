@@ -68,6 +68,16 @@
     "test": "account_test.go"
   },
   {
+    "method": "account/organizationMessages/dismiss",
+    "face": "client_request",
+    "kind": "client_method",
+    "wiring": [
+      "generated_client_methods.go",
+      "internal/protocol/generated_methods.go"
+    ],
+    "test": "generated_client_methods_test.go"
+  },
+  {
     "method": "account/rateLimitResetCredit/consume",
     "face": "client_request",
     "kind": "client_method",

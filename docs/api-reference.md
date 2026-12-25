@@ -2,7 +2,7 @@
 
 Package: `github.com/yuzhichang/codex-app-server-go`
 
-Aligned to codex commit `50c90d2e9294`; scope = **stable** only. Method coverage is generated
+Aligned to codex commit `cc8ab2ea5654`; scope = **stable** only. Method coverage is generated
 from `gen/method-surface.json` + `gen/implemented-methods.json` and enforced by
 `make conformance-strict` (see README for the current numbers). Signatures here are the
 public surface; run `go doc github.com/yuzhichang/codex-app-server-go` for the exhaustive,
@@ -222,6 +222,7 @@ func (c *Client) WaitForTurn(ctx context.Context, threadID, turnID string) (Turn
 #### Other
 
 ```go
+func (c *Client) DismissOrganizationMessage(ctx context.Context, req DismissOrganizationMessageParams) (DismissOrganizationMessageResponse, error)
 func (c *Client) ExternalAgentConfigDetect(ctx context.Context, req ExternalAgentConfigDetectParams) (ExternalAgentConfigDetectResponse, error)
 func (c *Client) ExternalAgentConfigImport(ctx context.Context, req ExternalAgentConfigImportParams) (ExternalAgentConfigImportResponse, error)
 func (c *Client) ExternalAgentConfigImportHistoriesRead(ctx context.Context) (ExternalAgentConfigImportHistoriesReadResponse, error)

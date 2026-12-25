@@ -1,5 +1,5 @@
 # codex-go: Go SDK for the Codex app-server JSON-RPC protocol
-# Version: v0.2.0 | Aligned to codex commit 50c90d2e9294 | Protocol schema: v2 (stable scope) | Module: github.com/yuzhichang/codex-app-server-go | Go 1.25+
+# Version: v0.2.0 | Aligned to codex commit cc8ab2ea5654 | Protocol schema: v2 (stable scope) | Module: github.com/yuzhichang/codex-app-server-go | Go 1.25+
 
 ## Install
 go get github.com/yuzhichang/codex-app-server-go
@@ -272,6 +272,7 @@ func (c *Client) WaitForTurn(ctx context.Context, threadID, turnID string) (Turn
 #### Other
 
 ```go
+func (c *Client) DismissOrganizationMessage(ctx context.Context, req DismissOrganizationMessageParams) (DismissOrganizationMessageResponse, error)
 func (c *Client) ExternalAgentConfigDetect(ctx context.Context, req ExternalAgentConfigDetectParams) (ExternalAgentConfigDetectResponse, error)
 func (c *Client) ExternalAgentConfigImport(ctx context.Context, req ExternalAgentConfigImportParams) (ExternalAgentConfigImportResponse, error)
 func (c *Client) ExternalAgentConfigImportHistoriesRead(ctx context.Context) (ExternalAgentConfigImportHistoriesReadResponse, error)

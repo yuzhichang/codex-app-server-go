@@ -21,6 +21,8 @@ type (
 	ConfigRequirementsReadResponse                 = schematypes.ConfigRequirementsReadResponse
 	ConsumeAccountRateLimitResetCreditParams       = schematypes.ConsumeAccountRateLimitResetCreditParams
 	ConsumeAccountRateLimitResetCreditResponse     = schematypes.ConsumeAccountRateLimitResetCreditResponse
+	DismissOrganizationMessageParams               = schematypes.DismissOrganizationMessageParams
+	DismissOrganizationMessageResponse             = schematypes.DismissOrganizationMessageResponse
 	ExternalAgentConfigDetectParams                = schematypes.ExternalAgentConfigDetectParams
 	ExternalAgentConfigDetectResponse              = schematypes.ExternalAgentConfigDetectResponse
 	ExternalAgentConfigImportHistoriesReadResponse = schematypes.ExternalAgentConfigImportHistoriesReadResponse
@@ -390,6 +392,17 @@ func (c *Client) GetWorkspaceMessages(ctx context.Context) (GetWorkspaceMessages
 	var resp GetWorkspaceMessagesResponse
 	if err := c.transport.Call(ctx, protocol.MethodGetWorkspaceMessages, nil, &resp); err != nil {
 		return GetWorkspaceMessagesResponse{}, err
+	}
+	return resp, nil
+}
+
+// DismissOrganizationMessage calls `account/organizationMessages/dismiss`.
+//
+// Generated binding. See gen/method-surface.json for the authoritative surface.
+func (c *Client) DismissOrganizationMessage(ctx context.Context, req DismissOrganizationMessageParams) (DismissOrganizationMessageResponse, error) {
+	var resp DismissOrganizationMessageResponse
+	if err := c.transport.Call(ctx, protocol.MethodDismissOrganizationMessage, req, &resp); err != nil {
+		return DismissOrganizationMessageResponse{}, err
 	}
 	return resp, nil
 }

@@ -395,6 +395,10 @@ func TestGeneratedClientMethodsUseUpstreamWireMethods(t *testing.T) {
 			_, err := c.GetWorkspaceMessages(ctx)
 			return err
 		}},
+		{"DismissOrganizationMessage", "account/organizationMessages/dismiss", func(ctx context.Context, c *codexgo.Client) error {
+			_, err := c.DismissOrganizationMessage(ctx, *new(codexgo.DismissOrganizationMessageParams))
+			return err
+		}},
 		{"SendAddCreditsNudgeEmail", "account/sendAddCreditsNudgeEmail", func(ctx context.Context, c *codexgo.Client) error {
 			_, err := c.SendAddCreditsNudgeEmail(ctx, *new(codexgo.SendAddCreditsNudgeEmailParams))
 			return err

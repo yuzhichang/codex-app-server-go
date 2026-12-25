@@ -18,29 +18,29 @@ package schema
 
 const (
 	// SourceCodexCommit is the github.com/openai/codex commit all artifacts came from.
-	SourceCodexCommit = "50c90d2e9294930c2a5ee77eb106498f1e2a096e"
+	SourceCodexCommit = "cc8ab2ea5654c15673ca3095fee461c88429a0c3"
 
 	// SchemaRevision is the sha256 of the vendored codex_app_server_protocol.v2.schemas.json
 	// (the upstream *stable* aggregate; it excludes the 5 methods listed in
 	// gen/export-exclusions.json).
-	SchemaRevision = "07815987d36dbce253fcbc4d09a1cc1e375c724be0ebd4a7eb42df714cd2d890"
+	SchemaRevision = "68b720a428fddd590266098214a1c7708ffdab8c9ca26e57c4af2e118e03ad57"
 
 	// SchemaTitle mirrors the upstream aggregate's title for traceability.
 	SchemaTitle = "Codex app-server protocol v2 (stable)"
 
 	// DeclaredStable counts source methods WITHOUT an #[experimental] annotation, per face.
-	DeclaredStableClientRequest      = 113
+	DeclaredStableClientRequest      = 114
 	DeclaredStableServerRequest      = 10
 	DeclaredStableServerNotification = 64
 	DeclaredStableClientNotification = 1
 
 	// SourceExperimental counts methods annotated #[experimental], per face. These are
 	// out of scope by decision R2 (see gen/not-in-scope.txt).
-	SourceExperimentalClientRequest      = 84
+	SourceExperimentalClientRequest      = 86
 	SourceExperimentalServerRequest      = 0
 	SourceExperimentalServerNotification = 26
 	SourceExperimentalClientNotification = 0
 
 	// NotInScopeTotal is DeclaredStable's complement: every #[experimental] method.
-	NotInScopeTotal = 110
+	NotInScopeTotal = 112
 )

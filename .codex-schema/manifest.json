@@ -1,43 +1,43 @@
 {
-  "codex_commit": "50c90d2e9294930c2a5ee77eb106498f1e2a096e",
+  "codex_commit": "cc8ab2ea5654c15673ca3095fee461c88429a0c3",
   "generated_by": "tools/codexgen sync",
   "scope_model": "declared_stable = source non-experimental; exports used for reconciliation",
   "artifacts": {
-    "internal/protocol/schema/codex_app_server_protocol.v2.schemas.json": "07815987d36dbce253fcbc4d09a1cc1e375c724be0ebd4a7eb42df714cd2d890",
-    "internal/protocol/schema/version.go": "529ceae4395eec200ab9cd35ccdf2eb4560648fe8a96fe5e2741eefd32fd31c5",
-    ".codex-schema/exports/stable-methods.json": "eb01e4674f63eabbdd8f9070abfdc5bddfdda86e2e3a43f6fa282f79c49c5508",
-    ".codex-schema/exports/experimental-methods.json": "7f072583a5424849db0d909db1b49b5094c9be17fc20c8681c0af568e9cf870a",
-    "gen/method-surface.json": "48f2e95586270caaaf55ac61e24184b267baca399080e88b895afe7b38737a94",
+    "internal/protocol/schema/codex_app_server_protocol.v2.schemas.json": "68b720a428fddd590266098214a1c7708ffdab8c9ca26e57c4af2e118e03ad57",
+    "internal/protocol/schema/version.go": "b47e5efdc3c11f893bab2efb00e6bff962b31fd95cf512aee6a3ed895ca98336",
+    ".codex-schema/exports/stable-methods.json": "6e53d686de7dcdfa9f85a0ee8cf98b5a2c3b2f8e21ddf2ef7f57936f002f4a3a",
+    ".codex-schema/exports/experimental-methods.json": "2372f49449e175117a58e13f1ec45a1079638946146c5596258de7be8e885935",
+    "gen/method-surface.json": "b728e1476958ef994f9cf0f33ca225375ac354bbbd40cca93b0cea6592dcb1b1",
     "gen/export-exclusions.json": "c29ba85acd28e4e66c33d99fb15e4efacfaaa1cac4141e552f81a48648b4d768"
   },
   "measured": {
     "source": {
-      "client_request": 197,
+      "client_request": 200,
       "server_request": 10,
       "server_notification": 90,
       "client_notification": 1
     },
     "source_experimental": {
-      "client_request": 84,
+      "client_request": 86,
       "server_request": 0,
       "server_notification": 26,
       "client_notification": 0
     },
     "export_stable": {
-      "client_request": 110,
+      "client_request": 111,
       "server_request": 10,
       "server_notification": 88,
       "client_notification": 1
     },
     "export_experimental": {
-      "client_request": 194,
+      "client_request": 197,
       "server_request": 10,
       "server_notification": 88,
       "client_notification": 1
     }
   },
   "declared_stable": {
-    "client_request": 113,
+    "client_request": 114,
     "server_request": 10,
     "server_notification": 64,
     "client_notification": 1

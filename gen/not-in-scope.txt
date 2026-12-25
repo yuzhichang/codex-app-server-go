@@ -6,6 +6,7 @@ client_request       account/bedrock/setup
 client_request       account/gcp/setup
 client_request       account/voiceSettings/read
 client_request       account/voiceSettings/write
+client_request       accountSession/add
 client_request       accountSession/list
 client_request       accountSession/switch
 client_request       collaborationMode/list
@@ -48,6 +49,7 @@ client_request       thread/backgroundTerminals/terminate
 client_request       thread/decrement_elicitation
 client_request       thread/environment/attach
 client_request       thread/guardianReview
+client_request       thread/images/read
 client_request       thread/increment_elicitation
 client_request       thread/items/read
 client_request       thread/memory/read

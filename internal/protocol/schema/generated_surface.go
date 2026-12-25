@@ -1038,8 +1038,9 @@ func (u ConfigLayerSource) MarshalJSON() ([]byte, error) {
 
 // ConfigReadParams mirrors the upstream `ConfigReadParams` definition.
 type ConfigReadParams struct {
-	CWD           string `json:"cwd,omitempty"`
-	IncludeLayers bool   `json:"includeLayers,omitempty"`
+	CWD            string `json:"cwd,omitempty"`
+	ExcludeOrigins bool   `json:"excludeOrigins,omitempty"`
+	IncludeLayers  bool   `json:"includeLayers,omitempty"`
 }
 
 // ConfigReadResponse mirrors the upstream `ConfigReadResponse` definition.
@@ -1083,6 +1084,7 @@ type ConfigRequirements struct {
 	Models                               *ModelsRequirements            `json:"models,omitempty"`
 	Otel                                 *OtelRequirements              `json:"otel,omitempty"`
 	SqliteHome                           string                         `json:"sqliteHome,omitempty"`
+	WorkspaceAnnouncements               []WorkspaceAnnouncement        `json:"workspaceAnnouncements,omitempty"`
 }
 
 // ConfigRequirementsReadResponse mirrors the upstream `ConfigRequirementsReadResponse` definition.
@@ -1266,6 +1268,15 @@ const (
 	DesktopOnboardingEntrypointLifeSciences DesktopOnboardingEntrypoint = "life_sciences"
 )
 
+// DismissOrganizationMessageParams mirrors the upstream `DismissOrganizationMessageParams` definition.
+type DismissOrganizationMessageParams struct {
+	MessageID string `json:"messageId"`
+	ScopeID   string `json:"scopeId"`
+}
+
+// DismissOrganizationMessageResponse mirrors the upstream `DismissOrganizationMessageResponse` definition.
+type DismissOrganizationMessageResponse = struct{}
+
 // DynamicToolCallOutputContentItem mirrors the upstream `DynamicToolCallOutputContentItem` definition.
 //
 // Upstream declares it as a `type`-tagged union of 3 variants (inputAudio, inputImage, inputText).
@@ -1362,15 +1373,18 @@ type ExperimentalFeatureEnablementSetResponse struct {
 
 // ExperimentalFeatureListParams mirrors the upstream `ExperimentalFeatureListParams` definition.
 type ExperimentalFeatureListParams struct {
-	Cursor   string `json:"cursor,omitempty"`
-	Limit    int64  `json:"limit,omitempty"`
-	ThreadID string `json:"threadId,omitempty"`
+	Compact  bool     `json:"compact,omitempty"`
+	Cursor   string   `json:"cursor,omitempty"`
+	Limit    int64    `json:"limit,omitempty"`
+	Names    []string `json:"names,omitempty"`
+	ThreadID string   `json:"threadId,omitempty"`
 }
 
 // ExperimentalFeatureListResponse mirrors the upstream `ExperimentalFeatureListResponse` definition.
 type ExperimentalFeatureListResponse struct {
-	Data       []ExperimentalFeature `json:"data"`
-	NextCursor string                `json:"nextCursor,omitempty"`
+	Data       []ExperimentalFeature      `json:"data"`
+	NextCursor string                     `json:"nextCursor,omitempty"`
+	States     []ExperimentalFeatureState `json:"states,omitempty"`
 }
 
 // ExperimentalFeatureStage mirrors the upstream `ExperimentalFeatureStage` enum.
@@ -1383,6 +1397,9 @@ const (
 	ExperimentalFeatureStageDeprecated       ExperimentalFeatureStage = "deprecated"
 	ExperimentalFeatureStageRemoved          ExperimentalFeatureStage = "removed"
 )
+
+// ExperimentalFeatureState mirrors the upstream `ExperimentalFeatureState` definition.
+type ExperimentalFeatureState = json.RawMessage
 
 // ExternalAgentConfigDetectParams mirrors the upstream `ExternalAgentConfigDetectParams` definition.
 type ExternalAgentConfigDetectParams struct {
@@ -1980,6 +1997,15 @@ func (u FunctionCallOutputContentItem) MarshalJSON() ([]byte, error) {
 	return json.Marshal(plain(u))
 }
 
+// FunctionCallOutputKind mirrors the upstream `FunctionCallOutputKind` enum.
+type FunctionCallOutputKind string
+
+const (
+	FunctionCallOutputKindToolResult FunctionCallOutputKind = "toolResult"
+	FunctionCallOutputKindDelegation FunctionCallOutputKind = "delegation"
+	FunctionCallOutputKindAutomation FunctionCallOutputKind = "automation"
+)
+
 // FuzzyFileSearchMatchType mirrors the upstream `FuzzyFileSearchMatchType` enum.
 type FuzzyFileSearchMatchType string
 
@@ -2158,6 +2184,12 @@ func (u GatewayOAuthTarget) MarshalJSON() ([]byte, error) {
 	return json.Marshal(plain(u))
 }
 
+// GatewayOrganizationMessageState mirrors the upstream `GatewayOrganizationMessageState` definition.
+type GatewayOrganizationMessageState struct {
+	DismissedMessageID string `json:"dismissedMessageId,omitempty"`
+	ScopeID            string `json:"scopeId"`
+}
+
 // GcpProviderId mirrors the upstream `GcpProviderId` enum.
 type GcpProviderId string
 
@@ -2213,8 +2245,9 @@ type GetAccountTokenUsageResponse struct {
 
 // GetWorkspaceMessagesResponse mirrors the upstream `GetWorkspaceMessagesResponse` definition.
 type GetWorkspaceMessagesResponse struct {
-	FeatureEnabled bool               `json:"featureEnabled"`
-	Messages       []WorkspaceMessage `json:"messages"`
+	FeatureEnabled bool                             `json:"featureEnabled"`
+	Gateway        *GatewayOrganizationMessageState `json:"gateway,omitempty"`
+	Messages       []WorkspaceMessage               `json:"messages"`
 }
 
 // GitInfo mirrors the upstream `GitInfo` definition.
@@ -2989,6 +3022,13 @@ const (
 	MergeStrategyUpsert  MergeStrategy = "upsert"
 )
 
+// MessageFileEnvironment mirrors the upstream `MessageFileEnvironment` definition.
+type MessageFileEnvironment struct {
+	CWD            *LegacyAppPathString  `json:"cwd,omitempty"`
+	EnvironmentID  string                `json:"environmentId"`
+	WorkspaceRoots []LegacyAppPathString `json:"workspaceRoots"`
+}
+
 // MessagePhase mirrors the upstream `MessagePhase` enum.
 type MessagePhase string
 
@@ -3384,6 +3424,7 @@ type OtelRequirements struct {
 	LogSseDeltas                   bool                         `json:"log_sse_deltas,omitempty"`
 	LogUserPrompt                  bool                         `json:"log_user_prompt,omitempty"`
 	MetricsExporter                *OtelExporter                `json:"metrics_exporter,omitempty"`
+	ResourceAttributes             map[string]string            `json:"resource_attributes,omitempty"`
 	SpanAttributes                 map[string]string            `json:"span_attributes,omitempty"`
 	ToolResult                     *OtelToolResultLogConfig     `json:"tool_result,omitempty"`
 	TraceExporter                  *OtelExporter                `json:"trace_exporter,omitempty"`
@@ -5287,11 +5328,14 @@ type ThreadItem struct {
 	ID                    string                             `json:"id,omitempty"`
 	Fragments             []HookPromptFragment               `json:"fragments,omitempty"`
 	Delivery              AgentMessageDelivery               `json:"delivery,omitempty"`
+	FileEnvironment       MessageFileEnvironment             `json:"fileEnvironment,omitempty"`
 	MemoryCitation        MemoryCitation                     `json:"memoryCitation,omitempty"`
 	Moderation            AgentMessageModeration             `json:"moderation,omitempty"`
 	Phase                 MessagePhase                       `json:"phase,omitempty"`
 	Questions             []AsyncUserInputQuestion           `json:"questions,omitempty"`
 	Text                  string                             `json:"text,omitempty"`
+	IsSteer               bool                               `json:"isSteer,omitempty"`
+	Kind                  json.RawMessage                    `json:"kind,omitempty"`
 	Name                  string                             `json:"name,omitempty"`
 	Namespace             string                             `json:"namespace,omitempty"`
 	Output                FunctionCallOutputBody             `json:"output,omitempty"`
@@ -5328,7 +5372,6 @@ type ThreadItem struct {
 	SenderThreadID        string                             `json:"senderThreadId,omitempty"`
 	AgentPath             string                             `json:"agentPath,omitempty"`
 	AgentThreadID         string                             `json:"agentThreadId,omitempty"`
-	Kind                  SubAgentActivityKind               `json:"kind,omitempty"`
 	Action                WebSearchAction                    `json:"action,omitempty"`
 	Query                 string                             `json:"query,omitempty"`
 	Results               []json.RawMessage                  `json:"results,omitempty"`
@@ -5395,34 +5438,40 @@ func (u ThreadItem) MarshalJSON() ([]byte, error) {
 		})
 	case ThreadItemTypeAgentMessage:
 		return json.Marshal(struct {
-			Type           string                   `json:"type"`
-			ID             string                   `json:"id"`
-			Delivery       AgentMessageDelivery     `json:"delivery,omitempty"`
-			MemoryCitation MemoryCitation           `json:"memoryCitation,omitempty"`
-			Moderation     AgentMessageModeration   `json:"moderation,omitempty"`
-			Phase          MessagePhase             `json:"phase,omitempty"`
-			Questions      []AsyncUserInputQuestion `json:"questions,omitempty"`
-			Text           string                   `json:"text"`
+			Type            string                   `json:"type"`
+			ID              string                   `json:"id"`
+			Delivery        AgentMessageDelivery     `json:"delivery,omitempty"`
+			FileEnvironment MessageFileEnvironment   `json:"fileEnvironment,omitempty"`
+			MemoryCitation  MemoryCitation           `json:"memoryCitation,omitempty"`
+			Moderation      AgentMessageModeration   `json:"moderation,omitempty"`
+			Phase           MessagePhase             `json:"phase,omitempty"`
+			Questions       []AsyncUserInputQuestion `json:"questions,omitempty"`
+			Text            string                   `json:"text"`
 		}{
-			Type:           u.Type,
-			ID:             u.ID,
-			Delivery:       u.Delivery,
-			MemoryCitation: u.MemoryCitation,
-			Moderation:     u.Moderation,
-			Phase:          u.Phase,
-			Questions:      u.Questions,
-			Text:           u.Text,
+			Type:            u.Type,
+			ID:              u.ID,
+			Delivery:        u.Delivery,
+			FileEnvironment: u.FileEnvironment,
+			MemoryCitation:  u.MemoryCitation,
+			Moderation:      u.Moderation,
+			Phase:           u.Phase,
+			Questions:       u.Questions,
+			Text:            u.Text,
 		})
 	case ThreadItemTypeFunctionCallOutput:
 		return json.Marshal(struct {
 			Type      string                 `json:"type"`
 			ID        string                 `json:"id"`
+			IsSteer   bool                   `json:"isSteer,omitempty"`
+			Kind      json.RawMessage        `json:"kind,omitempty"`
 			Name      string                 `json:"name"`
 			Namespace string                 `json:"namespace,omitempty"`
 			Output    FunctionCallOutputBody `json:"output"`
 		}{
 			Type:      u.Type,
 			ID:        u.ID,
+			IsSteer:   u.IsSteer,
+			Kind:      u.Kind,
 			Name:      u.Name,
 			Namespace: u.Namespace,
 			Output:    u.Output,
@@ -5573,21 +5622,21 @@ func (u ThreadItem) MarshalJSON() ([]byte, error) {
 		})
 	case ThreadItemTypeSubAgentActivity:
 		return json.Marshal(struct {
-			Type            string               `json:"type"`
-			ID              string               `json:"id"`
-			Model           string               `json:"model,omitempty"`
-			ReasoningEffort ReasoningEffort      `json:"reasoningEffort,omitempty"`
-			AgentPath       string               `json:"agentPath"`
-			AgentThreadID   string               `json:"agentThreadId"`
-			Kind            SubAgentActivityKind `json:"kind"`
+			Type            string          `json:"type"`
+			ID              string          `json:"id"`
+			Kind            json.RawMessage `json:"kind"`
+			Model           string          `json:"model,omitempty"`
+			ReasoningEffort ReasoningEffort `json:"reasoningEffort,omitempty"`
+			AgentPath       string          `json:"agentPath"`
+			AgentThreadID   string          `json:"agentThreadId"`
 		}{
 			Type:            u.Type,
 			ID:              u.ID,
+			Kind:            u.Kind,
 			Model:           u.Model,
 			ReasoningEffort: u.ReasoningEffort,
 			AgentPath:       u.AgentPath,
 			AgentThreadID:   u.AgentThreadID,
-			Kind:            u.Kind,
 		})
 	case ThreadItemTypeWebSearch:
 		return json.Marshal(struct {
@@ -5958,6 +6007,7 @@ type ThreadResumeResponse struct {
 	DisabledPluginIDs    []string              `json:"disabledPluginIds,omitempty"`
 	InstructionSources   []LegacyAppPathString `json:"instructionSources,omitempty"`
 	ItemsBackwardsCursor string                `json:"itemsBackwardsCursor,omitempty"`
+	ItemsRevision        string                `json:"itemsRevision,omitempty"`
 	Model                string                `json:"model"`
 	ModelProvider        string                `json:"modelProvider"`
 	ReasoningEffort      *ReasoningEffort      `json:"reasoningEffort,omitempty"`
@@ -6147,6 +6197,7 @@ type ThreadTurnsListParams struct {
 type ThreadTurnsListResponse struct {
 	BackwardsCursor string                `json:"backwardsCursor,omitempty"`
 	Data            []ThreadTurnsListTurn `json:"data"`
+	ItemsRevision   string                `json:"itemsRevision,omitempty"`
 	NextCursor      string                `json:"nextCursor,omitempty"`
 }
 
@@ -6338,10 +6389,11 @@ type TurnSteerResponse struct {
 
 // TurnToolOutput mirrors the upstream `TurnToolOutput` definition.
 type TurnToolOutput struct {
-	Name      string                 `json:"name"`
-	Namespace string                 `json:"namespace,omitempty"`
-	Output    FunctionCallOutputBody `json:"output"`
-	Retain    bool                   `json:"retain,omitempty"`
+	Kind      *FunctionCallOutputKind `json:"kind,omitempty"`
+	Name      string                  `json:"name"`
+	Namespace string                  `json:"namespace,omitempty"`
+	Output    FunctionCallOutputBody  `json:"output"`
+	Retain    bool                    `json:"retain,omitempty"`
 }
 
 // UserInput mirrors the upstream `UserInput` definition.
@@ -6625,6 +6677,14 @@ type WindowsWorldWritableWarningNotification struct {
 	ExtraCount  int64    `json:"extraCount"`
 	FailedScan  bool     `json:"failedScan"`
 	SamplePaths []string `json:"samplePaths"`
+}
+
+// WorkspaceAnnouncement mirrors the upstream `WorkspaceAnnouncement` definition.
+type WorkspaceAnnouncement struct {
+	ButtonLabel string `json:"buttonLabel,omitempty"`
+	ID          string `json:"id"`
+	Message     string `json:"message"`
+	Title       string `json:"title,omitempty"`
 }
 
 // WorkspaceMessage mirrors the upstream `WorkspaceMessage` definition.
